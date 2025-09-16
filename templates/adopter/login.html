@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FUREVER SAFE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1E1E1E 0%, #2D2D2D 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('{% static "images/davide-pietralunga-omNhWTdFOcc-unsplash.jpg" %}') center/cover no-repeat;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .glass-effect {
+            background: rgba(45, 45, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+
+        .input-field {
+            background: rgba(45, 45, 45, 0.7);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .input-field:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+            background: rgba(45, 45, 45, 0.9);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: all 0.6s ease;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px #8B5CF6;
+        }
+
+        .checkbox-custom {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 4px;
+            background: rgba(45, 45, 45, 0.7);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-custom:checked {
+            background: #8B5CF6;
+            border-color: #8B5CF6;
+        }
+
+        .checkbox-custom:checked::before {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+        }
+
+        .nav-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .messages {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-[#1E1E1E]/95 backdrop-blur-md z-50 nav-glow">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                    <svg class="w-8 h-8 text-[#8B5CF6] transform transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 512 512">
+                        <path d="M256 224c-79.41 0-192 122.76-192 200.25 0 34.9 26.81 55.75 71.74 55.75 48.84 0 81.09-25.08 120.26-25.08 39.51 0 71.85 25.08 120.26 25.08 44.93 0 71.74-20.85 71.74-55.75C448 346.76 335.41 224 256 224zm-147.28-12.61c-10.4-34.65-42.44-57.09-71.56-50.13-29.12 6.96-44.29 40.69-33.89 75.34 10.4 34.65 42.44 57.09 71.56 50.13 29.12-6.96 44.29-40.69 33.89-75.34zm84.72-20.78c30.94-8.14 46.42-49.94 34.58-93.36s-46.52-72.01-77.46-63.87-46.42 49.94-34.58 93.36c11.84 43.42 46.53 72.02 77.46 63.87zm185.12 20.78c-10.4 34.65 4.77 68.38 33.89 75.34 29.12 6.96 61.15-15.48 71.56-50.13 10.4-34.65-4.77-68.38-33.89-75.34-29.12-6.96-61.15 15.48-71.56 50.13zm-84.72-20.78c30.94 8.14 65.62-20.45 77.46-63.87 11.84-43.42-3.64-85.21-34.58-93.36s-65.62 20.45-77.46 63.87c-11.84 43.42 3.64 85.22 34.58 93.36z"/>
+                    </svg>
+                    <span class="text-2xl font-bold text-[#8B5CF6] transition-colors group-hover:text-[#7C3AED]">FUREVER SAFE</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="min-h-screen pt-32 px-6 flex items-center justify-center">
+        <div class="glass-effect rounded-3xl p-8 w-full max-w-md transform transition-all duration-300 hover:shadow-2xl">
+            <h2 class="text-3xl font-bold text-center mb-8 bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] bg-clip-text text-transparent">
+                {% if role == 'rescuer' %}
+                Rescuer Login
+                {% else %}
+                Adopter Login
+                {% endif %}
+            </h2>
+
+            {% if messages %}
+            <div class="mb-6 messages">
+                {% for message in messages %}
+                <div class="p-4 rounded-lg {% if message.tags == 'error' %}bg-red-500/20 text-red-200 border border-red-500/20{% else %}bg-green-500/20 text-green-200 border border-green-500/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Username</label>
+                    <input type="text" name="username" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
+                    <input type="password" name="password" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <input type="checkbox" name="remember" class="checkbox-custom mt-1">
+                    <label class="text-sm text-gray-300">Remember me</label>
+                </div>
+                <button type="submit" class="submit-btn w-full py-3 rounded-lg font-medium">
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-gray-400">Don't have an account? 
+                    {% if role == 'rescuer' %}
+                    <a href="{% url 'rescuer_register' %}" class="text-[#8B5CF6] hover:text-[#7C3AED] transition-colors">Register as Rescuer</a>
+                    {% else %}
+                    <a href="{% url 'adopter_register' %}" class="text-[#8B5CF6] hover:text-[#7C3AED] transition-colors">Register as Adopter</a>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </main>
+</body>
+</html> 

@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adopter Registration - FUREVER SAFE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1E1E1E 0%, #2D2D2D 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('{% static "images/davide-pietralunga-omNhWTdFOcc-unsplash.jpg" %}') center/cover no-repeat;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .glass-effect {
+            background: rgba(45, 45, 45, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+
+        .input-field {
+            background: rgba(45, 45, 45, 0.7);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .input-field:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+            background: rgba(45, 45, 45, 0.9);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: all 0.6s ease;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px #8B5CF6;
+        }
+
+        .checkbox-custom {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 4px;
+            background: rgba(45, 45, 45, 0.7);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-custom:checked {
+            background: #8B5CF6;
+            border-color: #8B5CF6;
+        }
+
+        .checkbox-custom:checked::before {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+        }
+
+        .nav-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .messages {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-[#1E1E1E]/95 backdrop-blur-md z-50 nav-glow">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                    <svg class="w-8 h-8 text-[#8B5CF6] transform transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 512 512">
+                        <path d="M256 224c-79.41 0-192 122.76-192 200.25 0 34.9 26.81 55.75 71.74 55.75 48.84 0 81.09-25.08 120.26-25.08 39.51 0 71.85 25.08 120.26 25.08 44.93 0 71.74-20.85 71.74-55.75C448 346.76 335.41 224 256 224zm-147.28-12.61c-10.4-34.65-42.44-57.09-71.56-50.13-29.12 6.96-44.29 40.69-33.89 75.34 10.4 34.65 42.44 57.09 71.56 50.13 29.12-6.96 44.29-40.69 33.89-75.34zm84.72-20.78c30.94-8.14 46.42-49.94 34.58-93.36s-46.52-72.01-77.46-63.87-46.42 49.94-34.58 93.36c11.84 43.42 46.53 72.02 77.46 63.87zm185.12 20.78c-10.4 34.65 4.77 68.38 33.89 75.34 29.12 6.96 61.15-15.48 71.56-50.13 10.4-34.65-4.77-68.38-33.89-75.34-29.12-6.96-61.15 15.48-71.56 50.13zm-84.72-20.78c30.94 8.14 65.62-20.45 77.46-63.87 11.84-43.42-3.64-85.21-34.58-93.36s-65.62 20.45-77.46 63.87c-11.84 43.42 3.64 85.22 34.58 93.36z"/>
+                    </svg>
+                    <span class="text-2xl font-bold text-[#8B5CF6] transition-colors group-hover:text-[#7C3AED]">FUREVER SAFE</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="min-h-screen pt-32 px-6 flex items-center justify-center">
+        <div class="glass-effect rounded-3xl p-8 w-full max-w-2xl transform transition-all duration-300 hover:shadow-2xl">
+            <h2 class="text-3xl font-bold text-center mb-8 bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] bg-clip-text text-transparent">Register as an Adopter</h2>
+
+            {% if messages %}
+            <div class="mb-6 messages">
+                {% for message in messages %}
+                <div class="p-4 rounded-lg {% if message.tags == 'error' %}bg-red-500/20 text-red-200 border border-red-500/20{% else %}bg-green-500/20 text-green-200 border border-green-500/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-6" onsubmit="return validateForm()">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">First Name</label>
+                        <input type="text" name="first_name" pattern="^[A-Za-z]+$" title="Only alphabetic characters are allowed" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Last Name</label>
+                        <input type="text" name="last_name" pattern="^[A-Za-z]+$" title="Only alphabetic characters are allowed" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Username</label>
+                    <input type="text" name="username" pattern="^[A-Za-z]+_[0-9]+$" title="Username must have letters followed by an underscore and numbers (e.g., user_123)" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-sm font-medium mb-2 text-gray-300">Email</label>
+                    <input type="email" name="email" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                </div>
+                <div class="form-grid">
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Password</label>
+                        <input type="password" name="password" id="password" pattern="^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$" title="Password must be at least 8 characters long and include 1 uppercase letter, 1 number, and 1 special character" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Confirm Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" class="input-field w-full px-4 py-3 rounded-lg text-white" required>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <input type="checkbox" name="terms" class="checkbox-custom mt-1" required>
+                    <label class="text-sm text-gray-300">I agree to the <a href="#" class="text-[#8B5CF6] hover:text-[#7C3AED] transition-colors">Terms of Service</a> and <a href="#" class="text-[#8B5CF6] hover:text-[#7C3AED] transition-colors">Privacy Policy</a></label>
+                </div>
+                <button type="submit" class="submit-btn w-full py-3 rounded-lg font-medium">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-gray-400">Already have an account? 
+                    <a href="{% url 'adopter_login' %}?role=adopter" class="text-[#8B5CF6] hover:text-[#7C3AED] transition-colors">Login</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function validateForm() {
+            const firstName = document.querySelector('input[name="first_name"]').value;
+            const lastName = document.querySelector('input[name="last_name"]').value;
+            const username = document.querySelector('input[name="username"]').value;
+            const email = document.querySelector('input[name="email"]').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+
+            // First Name validation
+            if (!/^[A-Za-z]+$/.test(firstName)) {
+                alert('First name must contain only letters');
+                return false;
+            }
+
+            // Last Name validation
+            if (!/^[A-Za-z]+$/.test(lastName)) {
+                alert('Last name must contain only letters');
+                return false;
+            }
+
+            // Username validation
+            if (!/^[A-Za-z]+_[0-9]+$/.test(username)) {
+                alert('Username must have letters followed by an underscore and numbers (e.g., user_123)');
+                return false;
+            }
+
+            // Email validation
+            if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+                alert('Please enter a valid email address');
+                return false;
+            }
+
+            // Password validation
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long');
+                return false;
+            }
+            if (!/[A-Z]/.test(password)) {
+                alert('Password must include at least one uppercase letter');
+                return false;
+            }
+            if (!/[!@#$%^&*]/.test(password)) {
+                alert('Password must include at least one special character (!@#$%^&*)');
+                return false;
+            }
+            if (!/[0-9]/.test(password)) {
+                alert('Password must include at least one number');
+                return false;
+            }
+
+            // Confirm Password validation
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Real-time password match validation
+        document.getElementById('confirm_password').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (password !== confirmPassword) {
+                this.setCustomValidity('Passwords do not match');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Real-time password strength indicator
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[!@#$%^&*]/.test(password)) strength++;
+            
+            const strengthIndicator = ['Weak', 'Medium', 'Strong', 'Very Strong'];
+            this.title = `Password Strength: ${strengthIndicator[strength - 1] || 'Too Weak'}`;
+        });
+    </script>
+</body>
+</html> 

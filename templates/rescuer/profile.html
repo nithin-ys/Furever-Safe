@@ -1,0 +1,545 @@
+{% extends 'rescuer/base.html' %}
+
+{% block title %}Organization Profile - FurEver Safe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-banner {
+        height: 350px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+    }
+    .profile-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.8);
+        transition: transform 0.5s ease;
+    }
+    .profile-banner:hover img {
+        transform: scale(1.05);
+    }
+    .profile-logo {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 5px solid white;
+        position: absolute;
+        bottom: -75px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    .profile-logo:hover {
+        transform: translateX(-50%) scale(1.05);
+    }
+    .profile-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .profile-info {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 0 20px;
+    }
+    .profile-name {
+        font-size: 2.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .profile-description {
+        color: var(--text-muted);
+        max-width: 800px;
+        margin: 0 auto 30px;
+        font-size: 1.2rem;
+        line-height: 1.8;
+        padding: 0 20px;
+    }
+    .stats-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 4px 20px var(--shadow-color);
+        transition: all 0.3s ease;
+        border: 1px solid var(--border-color);
+        height: 100%;
+    }
+    .stats-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px var(--shadow-color-hover);
+    }
+    .stats-number {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+    }
+    .stats-label {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+    .info-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 10px 30px var(--shadow-color);
+        border: 1px solid var(--border-color);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        height: auto;
+        min-height: auto;
+        position: relative;
+        overflow: hidden;
+    }
+    .info-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    }
+    .info-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px var(--shadow-color-hover);
+    }
+    .info-card h3 {
+        color: var(--primary);
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border-color);
+    }
+    .info-card h3::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 50px;
+        height: 2px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    }
+    .info-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 15px;
+        border-radius: 12px;
+        background: var(--bg-color);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px var(--shadow-color);
+    }
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+    .info-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: white;
+        font-size: 1.2rem;
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+    }
+    .info-item:hover {
+        transform: translateX(10px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover);
+    }
+    .info-item:hover .info-icon {
+        transform: scale(1.1);
+    }
+    .info-item h6 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 3px;
+        color: var(--text-color);
+    }
+    .info-item p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 0;
+    }
+    .social-section {
+        padding: 10px;
+        text-align: center;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .social-links {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .social-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 15px;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 150px;
+    }
+    .social-link {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        background: var(--bg-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 20px var(--shadow-color);
+    }
+    .social-label {
+        margin-top: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+    .social-description {
+        margin-top: 5px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        max-width: 120px;
+    }
+    .social-item:hover {
+        transform: translateY(-5px);
+    }
+    .social-item:hover .social-label {
+        color: var(--primary);
+    }
+    .edit-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--card-bg);
+        color: var(--primary);
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        z-index: 10;
+    }
+    .edit-btn:hover {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+    }
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        box-shadow: 0 10px 30px var(--shadow-color);
+    }
+    .modal-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        border: none;
+        padding: 25px;
+    }
+    .modal-body .form-control {
+        background-color: var(--bg-color);
+        border-color: var(--border-color);
+        color: var(--text-color);
+    }
+    @media (max-width: 992px) {
+        .info-card {
+            margin-bottom: 25px;
+        }
+        .social-link {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+        }
+    }
+    @media (max-width: 768px) {
+        .info-card {
+            padding: 15px;
+        }
+        .social-item {
+            max-width: 120px;
+        }
+        .social-link {
+            width: 50px;
+            height: 50px;
+            font-size: 1.3rem;
+        }
+    }
+    .ratio-16x9 {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        margin-top: 10px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .ratio-16x9 iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Profile Banner -->
+    <div class="profile-banner">
+        <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80" alt="Banner">
+        <button class="edit-btn" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+            <i class="fas fa-edit me-2"></i>Edit Profile
+        </button>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="profile-info">
+        <h1 class="profile-name">{{ rescuer.organization_name }}</h1>
+        <p class="profile-description">
+            We are a dedicated animal rescue organization committed to providing safe haven and finding loving homes for abandoned and stray animals. Our mission is to create a world where every pet has a loving home.
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">150+</div>
+                <div class="stats-label">Active Rescues</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">500+</div>
+                <div class="stats-label">Successful Adoptions</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">50+</div>
+                <div class="stats-label">Volunteers</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">5+</div>
+                <div class="stats-label">Years of Service</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact and Social Info -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="info-card">
+                <h3><i class="fas fa-address-card me-2"></i>Contact Information</h3>
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h6>Address</h6>
+                        <p>{{ rescuer.address }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div>
+                        <h6>Phone</h6>
+                        <p>{{ rescuer.phone_number }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <h6>Email</h6>
+                        <p>{{ rescuer.email }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="info-card">
+                <h3><i class="fas fa-share-alt me-2"></i>Social Media & Search</h3>
+                <div class="social-section">
+                    <div class="social-links">
+                        <div class="social-item">
+                            <a href="https://www.youtube.com" target="_blank" class="social-link">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                            <div class="social-label">YouTube Channel</div>
+                            <div class="social-description">Watch our rescue stories</div>
+                        </div>
+                        <div class="social-item">
+                            <a href="https://www.google.com" target="_blank" class="social-link">
+                                <i class="fab fa-google"></i>
+                            </a>
+                            <div class="social-label">Google Search</div>
+                            <div class="social-description">Find us online</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Location Section -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="info-card">
+                <h3><i class="fas fa-map-marked-alt me-2"></i>Location</h3>
+                <div class="ratio ratio-16x9">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d61410.10061746994!2d75.10000000000001!3d15.35!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb8d7a7e59f0791%3A0x1071bee67ef3ad1d!2sHubli%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1647851015833!5m2!1sen!2sin" 
+                        width="100%" 
+                        height="300" 
+                        style="border:0; border-radius: 12px;" 
+                        allowfullscreen="" 
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Organization Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Organization Name</label>
+                            <input type="text" name="organization_name" class="form-control" value="{{ rescuer.organization_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Person</label>
+                            <input type="text" name="contact_person" class="form-control" value="{{ rescuer.contact_person }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ rescuer.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" name="phone_number" class="form-control" value="{{ rescuer.phone_number }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="3">{{ rescuer.address }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Organization Description</label>
+                        <textarea name="description" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Banner Image</label>
+                        <input type="file" name="banner_image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Logo Image</label>
+                        <input type="file" name="logo_image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const editProfileForm = document.getElementById('editProfileForm');
+        
+        if (editProfileForm) {
+            editProfileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                
+                fetch('/rescuer/update-profile/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Profile updated successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error updating profile: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while updating your profile.');
+                });
+            });
+        }
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,992 @@
+{% extends 'rescuer/base.html' %}
+
+{% block title %}Adoption Applications - FurEver Safe{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hidden div with reward data for JavaScript -->
+    <div id="rewardData" class="d-none" 
+         data-approved-count="{{ rewards.approved_applications_count }}"
+         data-last-milestone="{{ rewards.last_reward_milestone }}"
+         data-total-rewards="{{ rewards.total_rewards_earned }}">
+    </div>
+    
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Adoption Applications</h2>
+                <p class="text-muted">Manage adoption applications for your pets</p>
+            </div>
+            <!-- Rewards Badge -->
+            <div class="reward-progress-container">
+                <div class="reward-badge" data-bs-toggle="tooltip" title="{{ rewards.approved_applications_count }} adopted pets">
+                    <i class="fas fa-medal"></i>
+                    <span class="count">{{ rewards.approved_applications_count }}</span>
+                </div>
+                <div class="reward-progress">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" data-width="{{ progress_percent }}" 
+                             aria-valuenow="{{ current_milestone_progress }}" aria-valuemin="0" aria-valuemax="5"></div>
+                    </div>
+                    <small class="text-muted">{{ current_milestone_progress }}/5 to next reward</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="petFilter">
+                                <option value="">All Pets</option>
+                                {% for pet_name in unique_pet_names %}
+                                <option value="{{ pet_name }}">{{ pet_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search by name, email, phone...">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" id="applyFilters">
+                                <i class="fas fa-filter me-2"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    <div class="row">
+        <div class="col-12">
+            {% for application in applications %}
+            <div class="card mb-3 application-card" data-status="{{ application.status }}" data-pet="{{ application.pet.name }}">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <!-- Pet Image -->
+                        <div class="col-md-2">
+                            {% if application.pet.image_url %}
+                                <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover; width: 100%;">
+                            {% else %}
+                                <div class="placeholder-image">
+                                    <i class="fas fa-paw fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Application Details -->
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <h5 class="mb-0 me-2">{{ application.pet.name }}</h5>
+                                {% if application.status == 'pending' %}
+                                <span class="badge bg-danger new-badge">NEW</span>
+                                {% endif %}
+                            </div>
+                            <p class="mb-1"><strong>Applicant:</strong> {{ application.name }}</p>
+                            <p class="mb-1"><strong>Date:</strong> {{ application.application_date|date:"M d, Y" }}</p>
+                            <p class="mb-0"><strong>Status:</strong> 
+                                <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %}">
+                                    {{ application.status|title }}
+                                </span>
+                            </p>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <div class="col-md-4">
+                            <p class="mb-1"><i class="fas fa-envelope me-2"></i>{{ application.email }}</p>
+                            <p class="mb-1"><i class="fas fa-phone me-2"></i>{{ application.phone }}</p>
+                            <p class="mb-1"><i class="fas fa-briefcase me-2"></i>{{ application.occupation }}</p>
+                            <p class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>{{ application.address }}</p>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="col-md-2 text-end">
+                            <button class="btn btn-primary mb-2 view-details-btn w-100" data-bs-toggle="modal" data-bs-target="#applicationModal{{ application.id }}">
+                                <i class="fas fa-eye me-1"></i> View Details
+                            </button>
+                            {% if application.status == 'pending' %}
+                            <div class="btn-group w-100">
+                                <button class="btn btn-success btn-sm update-status" data-application-id="{{ application.id }}" data-status="approved">
+                                    <i class="fas fa-check me-1"></i> Approve
+                                </button>
+                                <button class="btn btn-danger btn-sm update-status" data-application-id="{{ application.id }}" data-status="rejected">
+                                    <i class="fas fa-times me-1"></i> Reject
+                                </button>
+                            </div>
+                            {% elif application.status == 'approved' %}
+                            <form action="{% url 'start_conversation' %}" method="POST" class="w-100">
+                                {% csrf_token %}
+                                <input type="hidden" name="rescuer_id" value="{{ rescuer.id }}">
+                                <input type="hidden" name="adopter_id" value="{{ application.adopter_id }}">
+                                <input type="hidden" name="pet_id" value="{{ application.pet.id }}">
+                                <input type="hidden" name="application_id" value="{{ application.id }}">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-comments me-1"></i> Contact Adopter
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Details Modal -->
+            <div class="modal fade" id="applicationModal{{ application.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Application for {{ application.pet.name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="application-header mb-4">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h5>{{ application.name }}'s Application</h5>
+                                        <p class="text-muted">Submitted on {{ application.application_date|date:"F d, Y" }}</p>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %} p-2">
+                                            {{ application.status|title }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Pet Information</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-flex mb-3">
+                                                {% if application.pet.image_url %}
+                                                    <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="placeholder-image me-3" style="width: 80px; height: 80px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+                                                        <i class="fas fa-paw fa-2x text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h5 class="mb-1">{{ application.pet.name }}</h5>
+                                                    <p class="mb-0 text-muted">{{ application.pet.breed }}</p>
+                                                </div>
+                                            </div>
+                                            <p><strong>Type:</strong> {{ application.pet.type }}</p>
+                                            <p><strong>Age:</strong> {{ application.pet.age }}</p>
+                                            <p class="mb-0"><strong>Gender:</strong> {{ application.pet.gender }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Applicant Information</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Name:</strong> {{ application.name }}</p>
+                                            <p><strong>Email:</strong> <a href="mailto:{{ application.email }}">{{ application.email }}</a></p>
+                                            <p><strong>Phone:</strong> <a href="tel:{{ application.phone }}">{{ application.phone }}</a></p>
+                                            <p><strong>Occupation:</strong> {{ application.occupation }}</p>
+                                            <p class="mb-0"><strong>Address:</strong> {{ application.address }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Living Situation</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Housing Type:</strong> {{ application.housing_type }}</p>
+                                        <p><strong>Has Yard:</strong> {% if application.has_yard %}Yes{% else %}No{% endif %}</p>
+                                        <p><strong>Has Other Pets:</strong> {% if application.has_other_pets %}Yes{% else %}No{% endif %}</p>
+                                        {% if application.other_pets_details %}
+                                        <p class="mb-0"><strong>Other Pets:</strong> {{ application.other_pets_details }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Experience & Motivation</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Previous Pet Experience:</strong></p>
+                                        <div class="p-3 bg-light rounded mb-3">
+                                            {{ application.previous_pet_experience|linebreaks }}
+                                        </div>
+                                        <p><strong>Reason for Adoption:</strong></p>
+                                        <div class="p-3 bg-light rounded mb-0">
+                                            {{ application.reason_for_adoption|linebreaks }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if application.additional_comments %}
+                            <div class="mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Additional Comments</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="p-3 bg-light rounded mb-0">
+                                            {{ application.additional_comments|linebreaks }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if application.status == 'pending' %}
+                            <div class="mb-3">
+                                <label class="form-label">Status Notes</label>
+                                <textarea class="form-control" id="statusNotes{{ application.id }}" rows="3" placeholder="Add notes about your decision..."></textarea>
+                            </div>
+                            <div class="text-end">
+                                <button class="btn btn-success me-2 update-status" data-application-id="{{ application.id }}" data-status="approved">
+                                    <i class="fas fa-check me-1"></i> Approve Application
+                                </button>
+                                <button class="btn btn-danger" id="rejectBtn{{ application.id }}" data-application-id="{{ application.id }}">
+                                    <i class="fas fa-times me-1"></i> Reject Application
+                                </button>
+                            </div>
+                            {% else %}
+                            <div class="alert {% if application.status == 'approved' %}alert-success{% else %}alert-danger{% endif %}">
+                                <strong>Status:</strong> {{ application.status|title }}
+                                {% if application.status_notes %}
+                                <br>
+                                <strong>Notes:</strong> {{ application.status_notes }}
+                                {% endif %}
+                            </div>
+                            
+                            {% if application.status == 'approved' %}
+                            <div class="text-end mt-3">
+                                <form action="{% url 'start_conversation' %}" method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="rescuer_id" value="{{ rescuer.id }}">
+                                    <input type="hidden" name="adopter_id" value="{{ application.adopter_id }}">
+                                    <input type="hidden" name="pet_id" value="{{ application.pet.id }}">
+                                    <input type="hidden" name="application_id" value="{{ application.id }}">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-comments me-1"></i> Contact Adopter
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                            
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5>No Applications Yet</h5>
+                <p class="text-muted">When people apply to adopt your pets, they'll appear here.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Rejection Reason Modal -->
+<div class="modal fade" id="rejectionReasonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Provide Rejection Reason</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Please provide a reason for rejecting this application. This message will be shared with the adopter.</p>
+                <div class="mb-3">
+                    <label for="rejectionReason" class="form-label">Rejection Reason</label>
+                    <textarea class="form-control" id="rejectionReason" rows="4" placeholder="Example: We've found another adopter whose home is better suited for this pet's specific needs."></textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="suggestOtherPets">
+                    <label class="form-check-label" for="suggestOtherPets">
+                        Include standard message suggesting they apply for other pets
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmRejection">
+                    <i class="fas fa-times me-1"></i> Reject Application
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<style>
+    .application-card {
+        border-left: 4px solid;
+        transition: transform 0.3s ease;
+    }
+
+    .application-card[data-status="pending"] {
+        border-left-color: #ffc107;
+    }
+
+    .application-card[data-status="approved"] {
+        border-left-color: #28a745;
+    }
+
+    .application-card[data-status="rejected"] {
+        border-left-color: #dc3545;
+    }
+
+    .application-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .placeholder-image {
+        background: #f8f9fa;
+        width: 100%;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+    }
+
+    .new-badge {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .view-details-btn {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        border: none;
+        box-shadow: 0 4px 6px rgba(139, 92, 246, 0.2);
+    }
+
+    .view-details-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(139, 92, 246, 0.3);
+    }
+
+    .application-header {
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+        padding-bottom: 15px;
+    }
+    .new-badge {
+        font-size: 0.7em;
+        padding: 0.25em 0.6em;
+        vertical-align: middle;
+    }
+    
+    /* Reward Badge Styling */
+    .reward-progress-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .reward-badge {
+        background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+        position: relative;
+        cursor: pointer;
+    }
+    .reward-badge i {
+        font-size: 1.2rem;
+    }
+    .reward-badge .count {
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    .reward-progress {
+        width: 150px;
+    }
+    
+    /* Dark theme adjustments */
+    body.dark-theme .application-header, 
+    html.dark-theme .application-header {
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Reward Animations and Styling */
+    .reward-card-content {
+        overflow: hidden;
+        position: relative;
+    }
+    
+    /* Confetti Animation */
+    .confetti-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background-color: #f39c12;
+        border-radius: 2px;
+        opacity: 0;
+        animation: confetti-fall 3s ease-in-out infinite;
+    }
+    
+    .confetti:nth-child(1) {
+        left: 10%;
+        background-color: #f39c12;
+        animation-delay: 0.1s;
+    }
+    
+    .confetti:nth-child(2) {
+        left: 20%;
+        background-color: #e74c3c;
+        animation-delay: 0.3s;
+    }
+    
+    .confetti:nth-child(3) {
+        left: 30%;
+        background-color: #3498db;
+        animation-delay: 0.5s;
+    }
+    
+    .confetti:nth-child(4) {
+        left: 40%;
+        background-color: #2ecc71;
+        animation-delay: 0.7s;
+    }
+    
+    .confetti:nth-child(5) {
+        left: 50%;
+        background-color: #9b59b6;
+        animation-delay: 0.9s;
+    }
+    
+    .confetti:nth-child(6) {
+        left: 60%;
+        background-color: #1abc9c;
+        animation-delay: 1.1s;
+    }
+    
+    .confetti:nth-child(7) {
+        left: 70%;
+        background-color: #e67e22;
+        animation-delay: 1.3s;
+    }
+    
+    .confetti:nth-child(8) {
+        left: 80%;
+        background-color: #3498db;
+        animation-delay: 1.5s;
+    }
+    
+    .confetti:nth-child(9) {
+        left: 90%;
+        background-color: #e74c3c;
+        animation-delay: 1.7s;
+    }
+    
+    .confetti:nth-child(10) {
+        left: 95%;
+        background-color: #f39c12;
+        animation-delay: 1.9s;
+    }
+    
+    @keyframes confetti-fall {
+        0% {
+            top: -10px;
+            transform: translateX(0) rotateZ(0deg);
+            opacity: 1;
+        }
+        100% {
+            top: 105%;
+            transform: translateX(20px) rotateZ(360deg);
+            opacity: 0;
+        }
+    }
+    
+    /* Coupon Styling */
+    .reward-coupons {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .coupon-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+        position: relative;
+        border: 2px dashed #8B5CF6;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .coupon-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+    }
+    
+    .coupon-scissors {
+        position: absolute;
+        top: -5px;
+        right: 10px;
+        color: #8B5CF6;
+        font-size: 1.2rem;
+        transform: rotate(90deg);
+    }
+    
+    .coupon-header {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(124, 58, 237, 0.2) 100%);
+        padding: 10px;
+        text-align: center;
+    }
+    
+    .coupon-header i {
+        font-size: 2rem;
+    }
+    
+    .coupon-body {
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .coupon-code {
+        background: #f8f9fa;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-weight: bold;
+        margin-top: 10px;
+        color: #333;
+        border: 1px solid #ddd;
+        display: inline-block;
+    }
+    
+    .coupon-footer {
+        border-top: 1px dashed #8B5CF6;
+        padding: 10px;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    /* Dark theme adjustments for coupons */
+    html.dark-theme .coupon-card,
+    body.dark-theme .coupon-card {
+        background: #2a2a2a;
+        border-color: #7C3AED;
+    }
+    
+    html.dark-theme .coupon-header,
+    body.dark-theme .coupon-header {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(124, 58, 237, 0.3) 100%);
+    }
+    
+    html.dark-theme .coupon-footer,
+    body.dark-theme .coupon-footer {
+        border-top-color: #7C3AED;
+        color: #b0b0b0;
+    }
+    
+    html.dark-theme .coupon-code,
+    body.dark-theme .coupon-code {
+        background: #333;
+        border-color: #444;
+        color: #e0e0e0;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.getElementById('applyFilters').addEventListener('click', function() {
+        const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+        const petFilter = document.getElementById('petFilter').value.toLowerCase();
+        const searchText = document.getElementById('searchInput').value.toLowerCase();
+        
+        document.querySelectorAll('.application-card').forEach(card => {
+            const status = card.dataset.status.toLowerCase();
+            const petName = card.dataset.pet.toLowerCase();
+            const text = card.textContent.toLowerCase();
+            
+            const statusMatch = !statusFilter || status === statusFilter;
+            const petMatch = !petFilter || petName === petFilter || petName.includes(petFilter);
+            const searchMatch = !searchText || text.includes(searchText);
+            
+            card.style.display = statusMatch && petMatch && searchMatch ? 'block' : 'none';
+        });
+    });
+
+    // Update application status
+    document.querySelectorAll('.update-status').forEach(button => {
+        button.addEventListener('click', function() {
+            const applicationId = this.dataset.applicationId;
+            const newStatus = this.dataset.status;
+            const notes = document.querySelector(`#statusNotes${applicationId}`)?.value || '';
+            
+            updateApplicationStatus(applicationId, newStatus, notes);
+        });
+    });
+    
+    // Prepare rejection modal
+    let currentApplicationId = null;
+    
+    // Find all rejection buttons and add click event
+    document.querySelectorAll('[id^="rejectBtn"]:not([data-processed])').forEach(button => {
+        // Mark as processed
+        button.setAttribute('data-processed', 'true');
+        
+        button.addEventListener('click', function() {
+            currentApplicationId = this.dataset.applicationId;
+            // Clear previous values
+            document.getElementById('rejectionReason').value = '';
+            document.getElementById('suggestOtherPets').checked = true;
+            // Show modal
+            const rejectionModal = new bootstrap.Modal(document.getElementById('rejectionReasonModal'));
+            rejectionModal.show();
+        });
+    });
+    
+    // Handle rejection confirmation
+    document.getElementById('confirmRejection').addEventListener('click', function() {
+        if (!currentApplicationId) return;
+        
+        let rejectionReason = document.getElementById('rejectionReason').value.trim();
+        const suggestOtherPets = document.getElementById('suggestOtherPets').checked;
+        
+        // Add suggested message if checked
+        if (suggestOtherPets) {
+            if (rejectionReason) {
+                rejectionReason += "\n\n";
+            }
+            rejectionReason += "We encourage you to browse other pets on our platform that might be a better match for your home and situation.";
+        }
+        
+        // If no reason provided, use a default one
+        if (!rejectionReason) {
+            rejectionReason = "After careful consideration, we've determined that another home would be a better fit for this pet's specific needs. We encourage you to browse other pets on our platform that might be a better match for your home and situation.";
+        }
+        
+        // Update the status with the detailed reason
+        updateApplicationStatus(currentApplicationId, 'rejected', rejectionReason);
+        
+        // Hide the modal
+        bootstrap.Modal.getInstance(document.getElementById('rejectionReasonModal')).hide();
+    });
+    
+    // Function to update application status
+    function updateApplicationStatus(applicationId, newStatus, notes) {
+        // Prevent double submission
+        if (window.processingApplication === applicationId) {
+            console.log(`Already processing application ${applicationId}. Ignoring duplicate request.`);
+            return;
+        }
+        
+        // Mark as processing
+        window.processingApplication = applicationId;
+        
+        const formData = new FormData();
+        formData.append('status', newStatus);
+        formData.append('notes', notes);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        console.log(`Updating application ${applicationId} status to ${newStatus}`);
+        
+        fetch(`/rescuer/application/${applicationId}/update-status/`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Clear processing flag
+            window.processingApplication = null;
+            
+            if (data.success) {
+                console.log("Application status updated successfully:", data);
+                
+                // For non-reward cases, reload immediately
+                if (!data.reward_earned) {
+                    location.reload();
+                    return;
+                }
+                
+                // For reward cases, first reload the page, then show the reward after page is loaded
+                console.log("Reward earned! Reloading page first...");
+                location.reload();
+                
+                // The reward modal will be shown after page reload by the DOMContentLoaded handler
+                // which checks for lastMilestone
+            } else {
+                alert(data.error || 'Error updating application status');
+            }
+        })
+        .catch(error => {
+            // Clear processing flag on error too
+            window.processingApplication = null;
+            console.error('Error:', error);
+            alert('Error updating application status');
+        });
+    }
+
+    // Application filtering
+    document.getElementById('statusFilter').addEventListener('change', filterApplications);
+    document.getElementById('petFilter').addEventListener('change', filterApplications);
+    document.getElementById('searchInput').addEventListener('input', filterApplications);
+    document.getElementById('applyFilters').addEventListener('click', filterApplications);
+    
+    function filterApplications() {
+        const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+        const petFilter = document.getElementById('petFilter').value.toLowerCase();
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        
+        document.querySelectorAll('.application-card').forEach(card => {
+            const status = card.dataset.status.toLowerCase();
+            const pet = card.dataset.pet.toLowerCase();
+            const cardText = card.textContent.toLowerCase();
+            
+            const statusMatch = !statusFilter || status === statusFilter;
+            const petMatch = !petFilter || pet === petFilter;
+            const searchMatch = !searchTerm || cardText.includes(searchTerm);
+            
+            card.style.display = statusMatch && petMatch && searchMatch ? 'block' : 'none';
+        });
+    }
+    
+    // Check if we need to show the reward modal on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Attach event listeners to update status buttons - only once per button
+        document.querySelectorAll('.update-status:not([data-processed])').forEach(button => {
+            // Mark as processed to avoid duplicate handlers
+            button.setAttribute('data-processed', 'true');
+            
+            button.addEventListener('click', function() {
+                const applicationId = this.dataset.applicationId;
+                const status = this.dataset.status;
+                const notesId = `statusNotes${applicationId}`;
+                const notesElement = document.getElementById(notesId);
+                const notes = notesElement ? notesElement.value : '';
+                
+                // Confirm before updating
+                if (confirm(`Are you sure you want to ${status} this application?`)) {
+                    console.log(`Processing application ${applicationId} status update to ${status}`);
+                    updateApplicationStatus(applicationId, status, notes);
+                }
+            });
+        });
+        
+        // Get current progress and check if we need to show rewards
+        const progressBar = document.querySelector('.progress-bar');
+        if (progressBar) {
+            // Get the approved applications count from the data attribute
+            const approvedCount = parseInt(document.getElementById('rewardData').getAttribute('data-approved-count'));
+            const lastMilestone = parseInt(document.getElementById('rewardData').getAttribute('data-last-milestone'));
+            
+            // Only show the reward if:
+            // 1. The approved count is divisible by 5 (meaning we're at a milestone)
+            // 2. The approved count equals the last milestone (meaning we just hit it)
+            // This ensures we only show rewards when exactly at 5, 10, 15, etc.
+            if (approvedCount > 0 && approvedCount % 5 === 0 && approvedCount === lastMilestone) {
+                console.log(`Showing reward on page load - milestone ${approvedCount} reached!`);
+                setTimeout(() => {
+                    showRewardModal(approvedCount);
+                }, 1000);
+            }
+        }
+    });
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Initialize progress bar
+    document.addEventListener('DOMContentLoaded', function() {
+        const progressBar = document.querySelector('.progress-bar');
+        if (progressBar) {
+            const progressValue = progressBar.getAttribute('data-width');
+            progressBar.style.width = progressValue + '%';
+        }
+    });
+    
+    // Show reward modal function
+    function showRewardModal(milestone) {
+        // Create modal if it doesn't exist
+        if (!document.getElementById('rewardModal')) {
+            const modalHTML = `
+                <div class="modal fade" id="rewardModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content reward-card-content">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-award me-2"></i>
+                                    Congratulations! You've Earned a Reward! 🏆
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body text-center py-4">
+                                <!-- Animated Celebration Elements -->
+                                <div class="confetti-container">
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                    <div class="confetti"></div>
+                                </div>
+                                
+                                <div class="reward-icon mb-3 animate__animated animate__bounceIn">
+                                    <i class="fas fa-medal fa-4x text-warning"></i>
+                                </div>
+                                <h4 class="animate__animated animate__fadeInUp">Milestone Achievement: ${milestone} Adoptions!</h4>
+                                <p class="mt-3 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                                    As a token of appreciation for your dedication to helping pets find loving homes, 
+                                    you've earned a reward! 🎁
+                                </p>
+                                
+                                <!-- Coupon Section (Hidden Initially) -->
+                                <div id="couponSection" class="reward-coupons mt-4" style="display: none;">
+                                    <h5 class="mb-3 text-primary">Your Reward Coupons</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="coupon-card">
+                                                <div class="coupon-scissors">
+                                                    <i class="fas fa-cut"></i>
+                                                </div>
+                                                <div class="coupon-header">
+                                                    <i class="fas fa-store text-primary"></i>
+                                                </div>
+                                                <div class="coupon-body">
+                                                    <h5>20% OFF</h5>
+                                                    <p>Pet Supplies at PetMart</p>
+                                                    <div class="coupon-code">PET20SAVE</div>
+                                                </div>
+                                                <div class="coupon-footer">
+                                                    <small>Valid until: Dec 31, 2025</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="coupon-card">
+                                                <div class="coupon-scissors">
+                                                    <i class="fas fa-cut"></i>
+                                                </div>
+                                                <div class="coupon-header">
+                                                    <i class="fas fa-paw text-success"></i>
+                                                </div>
+                                                <div class="coupon-body">
+                                                    <h5>FREE</h5>
+                                                    <p>Pet Grooming Session</p>
+                                                    <div class="coupon-code">GROOMFREE</div>
+                                                </div>
+                                                <div class="coupon-footer">
+                                                    <small>Valid until: Dec 31, 2025</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <p class="mt-3 animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                                    Keep up the amazing work — for every 5 accepted adoption requests, 
+                                    you'll continue to receive exciting rewards.
+                                </p>
+                                <p class="mt-3 fw-bold animate__animated animate__fadeInUp" style="animation-delay: 0.9s;">
+                                    Thank you for being a hero to these animals. ❤️
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" id="showCouponsBtn" class="btn btn-success">
+                                    <i class="fas fa-gift me-2"></i> Open Reward
+                                </button>
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHTML;
+            document.body.appendChild(modalContainer);
+            
+            // Add event listener for "Open Reward" button
+            setTimeout(() => {
+                document.getElementById('showCouponsBtn').addEventListener('click', function() {
+                    // Hide the button
+                    this.style.display = 'none';
+                    
+                    // Show coupon section with animation
+                    const couponSection = document.getElementById('couponSection');
+                    couponSection.style.display = 'block';
+                    couponSection.classList.add('animate__animated', 'animate__flipInX');
+                    
+                    // Play a sound effect if needed
+                    // const audio = new Audio('/static/sounds/reward.mp3');
+                    // audio.play();
+                });
+            }, 500);
+        }
+        
+        // Show the modal
+        const rewardModal = new bootstrap.Modal(document.getElementById('rewardModal'));
+        rewardModal.show();
+    }
+</script>
+{% endblock %} 

@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" {% if theme == 'dark' or is_dark_theme %}class="dark-theme"{% endif %} data-theme="{{ theme|default:'light' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}FurEver Safe{% endblock %}</title>
+    <!-- Immediate theme application -->
+    <script>
+        (function() {
+            var savedTheme = localStorage.getItem('theme');
+            var htmlElement = document.documentElement;
+            
+            if (savedTheme === 'dark' || 
+                (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlElement.classList.add('dark-theme');
+                document.write('<style>body{background-color:#121212;color:#e0e0e0}</style>');
+            }
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary: #F59E0B;
+            --success: #10B981;
+            --info: #3B82F6;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            
+            /* Light Theme Variables */
+            --bg-color: #f8f9fa;
+            --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+            --text-color: #333;
+            --text-muted: #6c757d;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --card-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --shadow-color-hover: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Dark Theme Variables */
+        body.dark-theme {
+            --bg-color: #121212;
+            --bg-sidebar: linear-gradient(180deg, #1e1e1e 0%, #121212 100%);
+            --text-color: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --card-bg: #1e1e1e;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+            --shadow-color-hover: rgba(0, 0, 0, 0.3);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-color);
+            min-height: 100vh;
+            color: var(--text-color);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        
+        .sidebar {
+            height: 100vh;
+            background: var(--bg-sidebar);
+            padding-top: 20px;
+            border-right: 1px solid var(--border-color);
+            box-shadow: 2px 0 15px var(--shadow-color);
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        .nav-link {
+            color: var(--text-color);
+            padding: 12px 25px;
+            margin: 5px 0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+        }
+        
+        .profile-section {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        /* Additional dark theme styling */
+        body.dark-theme .card,
+        html.dark-theme .card {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        body.dark-theme .table,
+        html.dark-theme .table {
+            color: var(--text-color);
+        }
+        
+        body.dark-theme .table thead th,
+        html.dark-theme .table thead th {
+            border-color: var(--border-color);
+        }
+        
+        body.dark-theme .modal-content,
+        html.dark-theme .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+        
+        body.dark-theme .form-control,
+        html.dark-theme .form-control,
+        body.dark-theme .form-select,
+        html.dark-theme .form-select {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        body.dark-theme .text-muted,
+        html.dark-theme .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        body.dark-theme h1, body.dark-theme h2, body.dark-theme h3, 
+        body.dark-theme h4, body.dark-theme h5, body.dark-theme h6,
+        html.dark-theme h1, html.dark-theme h2, html.dark-theme h3, 
+        html.dark-theme h4, html.dark-theme h5, html.dark-theme h6 {
+            color: var(--text-color);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="d-flex flex-column">
+                    <h4 class="mb-4 text-center" style="color: var(--primary);">FurEver Safe</h4>
+                    <div class="profile-section">
+                        <div class="profile-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h6 class="mb-1">{{ adopter.first_name }} {{ adopter.last_name }}</h6>
+                        <p class="text-muted small mb-0">{{ adopter.email }}</p>
+                    </div>
+                    <nav class="nav flex-column">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'adopter_dashboard' %}active{% endif %}" 
+                           href="{% url 'adopter_dashboard' %}">
+                            <i class="fas fa-home me-2"></i> Dashboard
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'pet_list' %}active{% endif %}" 
+                           href="{% url 'pet_list' %}">
+                            <i class="fas fa-search me-2"></i> Explore Pets
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'favorite_pets' %}active{% endif %}" 
+                           href="{% url 'favorite_pets' %}">
+                            <i class="fas fa-heart me-2"></i> My Favorites
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'my_applications' %}active{% endif %}" 
+                           href="{% url 'my_applications' %}">
+                            <i class="fas fa-file-alt me-2"></i> My Applications
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'inbox' %}active{% endif %}" 
+                           href="{% url 'inbox' %}">
+                            <i class="fas fa-envelope me-2"></i> Messages
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" 
+                           href="{% url 'profile' %}">
+                            <i class="fas fa-user me-2"></i> My Profile
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'grooming' %}active{% endif %}" 
+                           href="{% url 'grooming' %}">
+                            <i class="fas fa-cut me-2"></i> Grooming
+                        </a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" 
+                           href="{% url 'settings' %}">
+                            <i class="fas fa-cog me-2"></i> Settings
+                        </a>
+                        <a class="nav-link text-danger" href="{% url 'adopter_logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'scripts/theme.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

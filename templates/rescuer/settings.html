@@ -1,0 +1,217 @@
+{% extends 'rescuer/base.html' %}
+
+{% block title %}Settings - FurEver Safe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="mb-4">Settings</h2>
+                    
+                    <div class="settings-section mb-4">
+                        <h4 class="mb-3">Appearance</h4>
+                        <div class="card bg-light border-0 mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Dark Theme</h5>
+                                        <p class="text-muted mb-0">Switch between light and dark mode</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="themeToggle">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section mb-4">
+                        <h4 class="mb-3">Notifications</h4>
+                        <div class="card bg-light border-0 mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Email Notifications</h5>
+                                        <p class="text-muted mb-0">Receive email notifications about new adoption applications</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="emailToggle" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card bg-light border-0">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Browser Notifications</h5>
+                                        <p class="text-muted mb-0">Receive browser notifications about new messages</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="browserToggle" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section mb-4">
+                        <h4 class="mb-3">Organization</h4>
+                        <div class="card bg-light border-0">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Public Listing</h5>
+                                        <p class="text-muted mb-0">List your organization on the public directory</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="publicToggle" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h4 class="mb-3">Privacy</h4>
+                        <div class="card bg-light border-0">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Contact Information</h5>
+                                        <p class="text-muted mb-0">Show contact details publicly on pet listings</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="contactToggle" checked>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        background-color: var(--card-bg);
+        border-color: var(--border-color) !important;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    
+    .bg-light {
+        background-color: rgba(0,0,0,0.03) !important;
+    }
+    
+    body.dark-theme .bg-light {
+        background-color: rgba(255,255,255,0.05) !important;
+    }
+    
+    .text-muted {
+        color: var(--text-muted) !important;
+    }
+    
+    .form-check-input {
+        background-color: var(--bg-color);
+        border-color: var(--border-color);
+    }
+    
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    .form-switch .form-check-input {
+        width: 3em;
+        height: 1.5em;
+    }
+    
+    .settings-section {
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .settings-section:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    console.log("Settings page loaded with theme JS");
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get the theme toggle switch element
+        const themeToggle = document.getElementById('themeToggle');
+        console.log("Theme toggle found:", themeToggle);
+        
+        // Check for saved theme preference or get from OS setting
+        const currentTheme = localStorage.getItem('theme');
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        // If the preference exists, set the theme accordingly
+        if (currentTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.documentElement.classList.add('dark-theme');
+            themeToggle.checked = true;
+        } else if (currentTheme === 'light') {
+            document.body.classList.remove('dark-theme');
+            document.documentElement.classList.remove('dark-theme');
+            themeToggle.checked = false;
+        } else if (prefersDarkScheme) {
+            // If no preference, use OS setting
+            document.body.classList.add('dark-theme');
+            document.documentElement.classList.add('dark-theme');
+            themeToggle.checked = true;
+        }
+        
+        // Listen for theme toggle changes
+        themeToggle.addEventListener('change', function() {
+            console.log("Toggle changed to:", this.checked ? "dark" : "light");
+            
+            if (this.checked) {
+                document.body.classList.add('dark-theme');
+                document.documentElement.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+                saveThemePreference('dark');
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.documentElement.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+                saveThemePreference('light');
+            }
+        });
+        
+        // Function to save theme preference in session
+        function saveThemePreference(theme) {
+            const csrfToken = '{{ csrf_token }}';
+            console.log("Saving theme preference:", theme);
+            
+            fetch('/save-theme/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: `theme=${theme}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Theme preference saved:', data);
+            })
+            .catch(error => {
+                console.error('Error saving theme preference:', error);
+            });
+        }
+    });
+</script>
+{% endblock %} 

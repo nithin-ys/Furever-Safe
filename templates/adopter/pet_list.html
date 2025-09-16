@@ -1,0 +1,779 @@
+{% extends 'adopter/base.html' %}
+
+{% block title %}Explore Pets - FurEver Safe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Explore Available Pets</h2>
+    
+    <!-- Inspirational Message -->
+    <div class="inspiration-message mb-4">
+        <div class="inspiration-content">
+            <h3 class="inspiration-title">Finding Your Perfect Companion</h3>
+            <p class="lead text-center">
+                Every pet has a story — some of resilience, others of hope — all waiting for a new beginning.
+            </p>
+            <div class="interaction-guide">
+                <div class="guide-item">
+                    <span class="guide-icon like-icon">👍</span>
+                    <span class="guide-text">to show love</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon heart-icon">❤️</span>
+                    <span class="guide-text">to save favorites</span>
+                </div>
+                <div class="guide-item">
+                    <span class="guide-icon adopt-icon">✅</span>
+                    <span class="guide-text">to begin adoption</span>
+                </div>
+            </div>
+            <p class="inspiration-quote">
+                Because sometimes, the perfect companion isn't found — they're discovered.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Search and Filter Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <form id="filterForm" method="GET">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="searchInput" name="search" placeholder="Search by name, breed...">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="typeFilter" name="type">
+                                    <option value="">All Pet Types</option>
+                                    <option value="Dog">Dogs</option>
+                                    <option value="Cat">Cats</option>
+                                    <option value="Bird">Birds</option>
+                                    <option value="Small Animal">Small Animals</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="locationFilter" name="location">
+                                    <option value="">All Locations</option>
+                                    {% for location in locations %}
+                                    <option value="{{ location }}">{{ location }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100" id="applyFilters">
+                                    <i class="fas fa-filter me-2"></i> Filter
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pets Grid -->
+    <div class="row">
+        {% if pets %}
+            {% for pet in pets %}
+            <div class="col-md-12 mb-4">
+                <div class="pet-card">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="pet-image">
+                                {% if pet.image_url %}
+                                    <img src="{{ pet.image_url }}" alt="{{ pet.name }}" class="img-fluid">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/300x200?text=No+Image" alt="No Image" class="img-fluid">
+                                {% endif %}
+                                <div class="pet-badges">
+                                    <span class="badge bg-primary">{{ pet.type }}</span>
+                                    {% if pet.status == 'adopted' %}
+                                        <span class="badge bg-success">Adopted</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Available</span>
+                                    {% endif %}
+                                </div>
+                                <div class="pet-actions-overlay">
+                                    <button class="action-btn like-btn" title="Like">
+                                        <i class="fas fa-thumbs-up"></i>
+                                    </button>
+                                    <button class="action-btn favorite-btn {% if pet.is_favorite %}active{% endif %}" 
+                                       data-pet-id="{{ pet.id }}" title="Add to Favorites">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                    {% if pet.status != 'adopted' %}
+                                    <button class="action-btn adopt-btn" data-pet-id="{{ pet.id }}" title="Adopt" data-bs-toggle="modal" data-bs-target="#adoptModal">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="pet-info">
+                                <h3 class="mb-3">{{ pet.name }}</h3>
+                                <p class="text-muted h5 mb-4">{{ pet.breed }}</p>
+                                <div class="pet-details mb-4">
+                                    <div>
+                                        <i class="fas fa-birthday-cake text-primary"></i>
+                                        <span>{{ pet.age }}</span>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-map-marker-alt text-danger"></i>
+                                        <span>{{ pet.location|default:"Unknown" }}</span>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-venus-mars text-info"></i>
+                                        <span>{{ pet.gender }}</span>
+                                    </div>
+                                </div>
+                                <p class="pet-description">{{ pet.description|truncatechars:300 }}</p>
+                                <div class="pet-card-footer">
+                                    <a href="#" class="btn btn-primary view-details-btn" onclick="viewPetDetails('{{ pet.id }}'); return false;">
+                                        View Details
+                                    </a>
+                                    <span class="pet-meta">
+                                        <i class="fas fa-calendar-alt me-1"></i> Added {{ pet.created_at|date:"M d, Y" }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No pets found</h5>
+                    <p class="text-muted">Try adjusting your search filters</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if pets.has_other_pages %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if pets.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ pets.previous_page_number }}">Previous</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    {% endif %}
+                    
+                    {% for i in pets.paginator.page_range %}
+                        {% if pets.number == i %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ i }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if pets.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ pets.next_page_number }}">Next</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Adoption Application Modal -->
+<div class="modal fade" id="adoptModal" tabindex="-1" aria-labelledby="adoptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adoptModalLabel">Adoption Application</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="adoptionForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="pet_id" name="pet_id">
+                    
+                    <div class="alert alert-info mb-4">
+                        <h6 class="mb-2">Your Application Process</h6>
+                        <p class="mb-0">
+                            This application will be sent to the pet's rescuer for review. They will contact you
+                            for the next steps if your application is approved.
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="housing_type" class="form-label">Housing Type</label>
+                        <select class="form-select" id="housing_type" name="housing_type" required>
+                            <option value="">Select your housing situation</option>
+                            <option value="House">House</option>
+                            <option value="Apartment">Apartment</option>
+                            <option value="Condo">Condo</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Do you have a yard?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="has_yard" id="yard_yes" value="true">
+                                <label class="form-check-label" for="yard_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="has_yard" id="yard_no" value="false" checked>
+                                <label class="form-check-label" for="yard_no">No</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Do you have other pets?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="has_other_pets" id="pets_yes" value="true">
+                                <label class="form-check-label" for="pets_yes">Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="has_other_pets" id="pets_no" value="false" checked>
+                                <label class="form-check-label" for="pets_no">No</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 other-pets-details" style="display: none;">
+                        <label for="other_pets_details" class="form-label">Tell us about your other pets</label>
+                        <textarea class="form-control" id="other_pets_details" name="other_pets_details" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="occupation" class="form-label">Occupation</label>
+                        <input type="text" class="form-control" id="occupation" name="occupation" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="previous_pet_experience" class="form-label">Previous Pet Experience</label>
+                        <textarea class="form-control" id="previous_pet_experience" name="previous_pet_experience" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reason_for_adoption" class="form-label">Why do you want to adopt this pet?</label>
+                        <textarea class="form-control" id="reason_for_adoption" name="reason_for_adoption" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="additional_comments" class="form-label">Additional Comments</label>
+                        <textarea class="form-control" id="additional_comments" name="additional_comments" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitApplication">Submit Application</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .inspiration-message {
+        background: linear-gradient(135deg, #2D3436 0%, #1E272E 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .inspiration-message::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: url('https://images.unsplash.com/photo-1527525443983-6e60c75fff46?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+        opacity: 0.1;
+        z-index: 0;
+    }
+    
+    .inspiration-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .inspiration-title {
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 1.8rem;
+        background: linear-gradient(to right, #ffffff, #e2e2e2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .interaction-guide {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin: 25px 0;
+        flex-wrap: wrap;
+    }
+    
+    .guide-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    
+    .guide-item:hover {
+        transform: translateY(-5px);
+    }
+    
+    .guide-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .like-icon {
+        background: #3B82F6;
+    }
+    
+    .heart-icon {
+        background: #EF4444;
+    }
+    
+    .adopt-icon {
+        background: #10B981;
+    }
+    
+    .guide-text {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #e2e2e2;
+    }
+    
+    .inspiration-quote {
+        font-style: italic;
+        text-align: center;
+        margin-top: 15px;
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .pet-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        padding: 15px;
+    }
+    
+    /* Dark theme support for pet cards */
+    body.dark-theme .pet-card {
+        background: #1e1e1e;
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    
+    body.dark-theme .pet-description,
+    body.dark-theme .pet-meta {
+        color: #a0a0a0;
+    }
+    
+    /* Dark theme for action buttons */
+    body.dark-theme .action-btn {
+        background: #2a2a2a;
+        color: #e0e0e0;
+    }
+    
+    body.dark-theme .modal-content {
+        background-color: #1e1e1e;
+        color: #e0e0e0;
+    }
+    
+    body.dark-theme .modal-header,
+    body.dark-theme .modal-footer {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    body.dark-theme .form-control,
+    body.dark-theme .form-select {
+        background-color: #2a2a2a;
+        border-color: rgba(255, 255, 255, 0.1);
+        color: #e0e0e0;
+    }
+    
+    .pet-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .pet-image {
+        position: relative;
+        height: 300px;
+        overflow: hidden;
+        border-radius: 10px;
+    }
+    
+    .pet-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    
+    .pet-badges {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        z-index: 2;
+    }
+    
+    .pet-actions-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: space-around;
+        padding: 10px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .pet-image:hover .pet-actions-overlay {
+        opacity: 1;
+    }
+    
+    .action-btn {
+        background: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .like-btn {
+        color: #3B82F6;
+    }
+    
+    .like-btn:hover, .like-btn.active {
+        background: #3B82F6;
+        color: white;
+    }
+    
+    .favorite-btn {
+        color: #EF4444;
+    }
+    
+    .favorite-btn:hover, .favorite-btn.active {
+        background: #EF4444;
+        color: white;
+    }
+    
+    .adopt-btn {
+        color: #10B981;
+    }
+    
+    .adopt-btn:hover, .adopt-btn.active {
+        background: #10B981;
+        color: white;
+    }
+    
+    .pet-info {
+        padding: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .pet-details {
+        display: flex;
+        justify-content: flex-start;
+        gap: 30px;
+        margin: 15px 0;
+        font-size: 1rem;
+    }
+    
+    .pet-description {
+        font-size: 1rem;
+        color: #6c757d;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+    
+    .pet-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+    }
+    
+    .view-details-btn {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+        padding: 8px 20px;
+    }
+    
+    .pet-meta {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .empty-state {
+        padding: 40px 0;
+    }
+    
+    .toast-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1050;
+    }
+    
+    .toast {
+        min-width: 250px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Toast container for notifications
+        if (!$('.toast-container').length) {
+            $('body').append('<div class="toast-container"></div>');
+        }
+        
+        // Function to show toast notification
+        function showToast(message, type = 'success') {
+            const toastId = 'toast-' + Date.now();
+            const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            
+            const toast = `
+                <div id="${toastId}" class="toast ${bgClass} text-white" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-body d-flex align-items-center">
+                        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                        ${message}
+                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            $('.toast-container').append(toast);
+            
+            // Initialize and show the toast
+            const toastEl = new bootstrap.Toast(document.getElementById(toastId), {
+                autohide: true,
+                delay: 3000
+            });
+            toastEl.show();
+            
+            // Remove from DOM after hiding
+            $(`#${toastId}`).on('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+        
+        // New function to view pet details
+        window.viewPetDetails = function(petId) {
+            showToast('Pet details feature coming soon!');
+            // For now, just show a toast. Later this can be changed to open a modal or navigate to a details page
+            console.log('Viewing details for pet:', petId);
+        };
+        
+        // Handle favorite button click
+        $('.favorite-btn').click(function() {
+            const petId = $(this).data('pet-id');
+            const isActive = $(this).hasClass('active');
+            const btn = $(this);
+            
+            if (isActive) {
+                // Remove from favorites
+                // We need to get the favorite_id if we have it stored
+                const favoriteId = $(this).data('favorite-id') || petId;
+                
+                $.ajax({
+                    url: "{% url 'remove_favorite' %}",
+                    type: "POST",
+                    data: {
+                        'favorite_id': favoriteId,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            btn.removeClass('active');
+                            btn.removeData('favorite-id');
+                            showToast('Pet removed from favorites');
+                        } else {
+                            showToast('Error: ' + response.error, 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMsg = 'An error occurred';
+                        if (xhr.responseJSON && xhr.responseJSON.error) {
+                            errorMsg = xhr.responseJSON.error;
+                        }
+                        showToast('Error: ' + errorMsg, 'error');
+                    }
+                });
+            } else {
+                // Add to favorites
+                $.ajax({
+                    url: "{% url 'add_to_favorites' %}",
+                    type: "POST",
+                    data: {
+                        'pet_id': petId,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            btn.addClass('active');
+                            // Store the favorite_id for later use when removing
+                            if (response.favorite_id) {
+                                btn.data('favorite-id', response.favorite_id);
+                            }
+                            showToast('Pet added to favorites');
+                        } else {
+                            showToast('Error: ' + response.error, 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMsg = 'An error occurred';
+                        if (xhr.responseJSON && xhr.responseJSON.error) {
+                            errorMsg = xhr.responseJSON.error;
+                        }
+                        showToast('Error: ' + errorMsg, 'error');
+                    }
+                });
+            }
+        });
+        
+        // Handle like button
+        $('.like-btn').click(function() {
+            $(this).toggleClass('active');
+            const action = $(this).hasClass('active') ? 'liked' : 'unliked';
+            showToast(`You ${action} this pet!`);
+        });
+        
+        // Handle adopt button
+        $('.adopt-btn').click(function() {
+            const petId = $(this).data('pet-id');
+            const petCard = $(this).closest('.pet-card');
+            const petName = petCard.find('h3').text().trim();
+            
+            // Check if the pet is already adopted
+            const isAdopted = petCard.find('.badge.bg-success').text().trim() === 'Adopted';
+            
+            if (isAdopted) {
+                showToast('This pet has already been adopted', 'error');
+                return false;
+            }
+            
+            // Set the pet ID in the hidden field
+            $('#pet_id').val(petId);
+            
+            // Update the modal title with the pet name
+            $('#adoptModalLabel').text(`Adoption Application for ${petName}`);
+        });
+        
+        // Show/hide other pets details based on selection
+        $('input[name="has_other_pets"]').change(function() {
+            if ($(this).val() === 'true') {
+                $('.other-pets-details').slideDown();
+            } else {
+                $('.other-pets-details').slideUp();
+            }
+        });
+        
+        // Handle adoption form submission
+        $('#submitApplication').click(function() {
+            const form = $('#adoptionForm');
+            const formData = new FormData(form[0]);
+            
+            // Validate the form
+            if (!form[0].checkValidity()) {
+                form.addClass('was-validated');
+                return;
+            }
+            
+            $.ajax({
+                url: "{% url 'submit_adoption_application' %}",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        // Close the modal
+                        $('#adoptModal').modal('hide');
+                        
+                        // Show success message
+                        showToast(response.message);
+                        
+                        // Reset the form
+                        form[0].reset();
+                        form.removeClass('was-validated');
+                    } else {
+                        showToast('Error: ' + response.error, 'error');
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'An error occurred';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    showToast('Error: ' + errorMsg, 'error');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,616 @@
+{% extends 'adopter/base.html' %}
+
+{% block title %}My Profile - FurEver Safe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-section {
+        padding: 30px;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px var(--shadow-color);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .profile-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 30px;
+        position: relative;
+        text-align: right;
+    }
+    
+    .profile-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+        margin-left: 30px;
+        box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .profile-image i.fas {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: block;
+        width: auto;
+        height: auto;
+        padding-bottom: 5px; /* Slight adjustment to visually center the letter */
+    }
+    
+    .profile-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .profile-image .upload-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 5px;
+        font-size: 0.8rem;
+        text-align: center;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+        display: none;
+    }
+    
+    .profile-image:hover .upload-overlay {
+        transform: translateY(0);
+        display: none;
+    }
+    
+    .profile-details h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: var(--primary);
+    }
+    
+    .profile-details p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+    
+    .profile-details p i {
+        margin-right: 8px;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+    }
+    
+    .section-title i {
+        margin-right: 10px;
+        color: var(--primary);
+        font-size: 1.2em;
+    }
+    
+    .edit-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(139, 92, 246, 0.1);
+        color: var(--primary);
+        border: none;
+        border-radius: 10px;
+        padding: 8px 15px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+    }
+    
+    .edit-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .info-group {
+        margin-bottom: 20px;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+        text-align: center;
+    }
+    
+    .info-value {
+        font-size: 1.1rem;
+        color: var(--text-color);
+        padding: 10px 15px;
+        background: var(--bg-color);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        text-align: center;
+    }
+    
+    .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .social-link {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        background: var(--bg-color);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .social-link i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+    }
+    
+    .social-link:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px var(--shadow-color-hover);
+    }
+    
+    .facebook { color: #4267B2; }
+    .twitter { color: #1DA1F2; }
+    .instagram { color: #E1306C; }
+    .linkedin { color: #0e76a8; }
+    
+    .form-control {
+        background-color: var(--bg-color);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 10px;
+        padding: 12px 15px;
+    }
+    
+    .form-control:focus {
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        border-color: var(--primary);
+    }
+    
+    .bio-section {
+        margin-top: 20px;
+    }
+    
+    .bio-content {
+        padding: 20px;
+        background: var(--bg-color);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px var(--shadow-color);
+        line-height: 1.7;
+    }
+    
+    /* Toast notification */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1060;
+    }
+    
+    .toast {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        border-left: 4px solid var(--primary);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .toast-header {
+        background-color: transparent;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--primary);
+    }
+    
+    /* Dark theme adjustments */
+    body.dark-theme .form-control,
+    html.dark-theme .form-control {
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    /* Mobile adjustments */
+    @media (max-width: 767px) {
+        .profile-header {
+            flex-direction: column-reverse;
+            text-align: center;
+        }
+        
+        .profile-image {
+            margin-left: 0;
+            margin-bottom: 15px;
+        }
+        
+        .profile-details {
+            text-align: center;
+        }
+        
+        .profile-details p {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">My Profile</h1>
+    
+    <!-- Toast for Success Message -->
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
+                    <div class="toast-header">
+                        <strong class="me-auto">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Notification
+                        </strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    
+    <!-- Success message from URL parameter -->
+    <div id="successMessage" class="alert alert-success alert-dismissible fade d-none" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span id="successText">Profile updated successfully!</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    
+    <!-- Profile Information -->
+    <div class="profile-section">
+        <div class="profile-header">
+            <div class="profile-details">
+                <h2>{{ adopter.first_name }} {{ adopter.last_name }}</h2>
+                <p><i class="fas fa-map-marker-alt"></i>{{ adopter.location|default:"Location not set" }}</p>
+                <p><i class="fas fa-calendar-alt"></i>Member since: {{ adopter.date_joined|date:"F Y"|default:"" }}</p>
+            </div>
+            
+            <div class="profile-image">
+                {% if adopter.profile_image %}
+                <img src="{{ adopter.profile_image.url }}" alt="{{ adopter.first_name }}">
+                {% else %}
+                <i class="fas fa-user"></i>
+                {% endif %}
+                <div class="upload-overlay">
+                    <i class="fas fa-camera me-1"></i> Change Photo
+                </div>
+            </div>
+            
+            <a href="#" class="edit-btn" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                <i class="fas fa-pencil-alt me-2"></i> Edit
+            </a>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="section-title">
+                    <i class="fas fa-user-circle"></i> Personal Information
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ adopter.email }}</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value">{{ adopter.phone|default:"No phone number added" }}</div>
+                </div>
+                
+                <div class="info-group">
+                    <div class="info-label">Location</div>
+                    <div class="info-value">{{ adopter.location|default:"Location not set" }}</div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="section-title">
+                    <i class="fas fa-link"></i> Social Media
+                </div>
+                
+                <div class="social-links">
+                    {% if adopter.facebook %}
+                    <a href="{{ adopter.facebook }}" class="social-link" target="_blank">
+                        <i class="fab fa-facebook facebook"></i>
+                        <span>Facebook</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if adopter.twitter %}
+                    <a href="{{ adopter.twitter }}" class="social-link" target="_blank">
+                        <i class="fab fa-twitter twitter"></i>
+                        <span>Twitter</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if adopter.instagram %}
+                    <a href="{{ adopter.instagram }}" class="social-link" target="_blank">
+                        <i class="fab fa-instagram instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if adopter.linkedin %}
+                    <a href="{{ adopter.linkedin }}" class="social-link" target="_blank">
+                        <i class="fab fa-linkedin linkedin"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                    {% endif %}
+                    
+                    {% if not adopter.facebook and not adopter.twitter and not adopter.instagram and not adopter.linkedin %}
+                    <div class="info-value w-100">No social media links added</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="bio-section">
+            <div class="section-title">
+                <i class="fas fa-file-alt"></i> About Me
+            </div>
+            <div class="bio-content">
+                {{ adopter.bio|default:"No bio information added yet. Click Edit to add your bio!"|linebreaks }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Adoption History Section -->
+    <div class="profile-section">
+        <div class="section-title">
+            <i class="fas fa-heart"></i> Adoption History
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h3 class="stats-number">{{ favorite_count|default:"0" }}</h3>
+                        <p class="stats-label">Favorites</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h3 class="stats-number">{{ application_count|default:"0" }}</h3>
+                        <p class="stats-label">Applications</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h3 class="stats-number">{{ adoptions_count|default:"0" }}</h3>
+                        <p class="stats-label">Adopted Pets</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'update_profile' %}" enctype="multipart/form-data" id="profileForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3 text-center">
+                        <div class="profile-image mx-auto mb-3">
+                            {% if adopter.profile_image %}
+                            <img id="previewImage" src="{{ adopter.profile_image.url }}" alt="{{ adopter.first_name }}">
+                            {% else %}
+                            <i class="fas fa-user" id="profileIcon"></i>
+                            <img id="previewImage" style="display: none;" src="" alt="Profile Preview">
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="profileImage" class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" id="profileImage" name="profile_image" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" name="first_name" value="{{ adopter.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" name="last_name" value="{{ adopter.last_name }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ adopter.email }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" value="{{ adopter.phone|default:'' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" value="{{ adopter.location|default:'' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">About Me</label>
+                        <textarea class="form-control" id="bio" name="bio" rows="4">{{ adopter.bio|default:'' }}</textarea>
+                    </div>
+                    
+                    <h5 class="mt-4 mb-3">Social Media Links</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fab fa-facebook me-2 facebook"></i>Facebook</label>
+                        <input type="url" class="form-control" name="facebook" value="{{ adopter.facebook|default:'' }}" placeholder="https://facebook.com/username">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fab fa-twitter me-2 twitter"></i>Twitter</label>
+                        <input type="url" class="form-control" name="twitter" value="{{ adopter.twitter|default:'' }}" placeholder="https://twitter.com/username">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fab fa-instagram me-2 instagram"></i>Instagram</label>
+                        <input type="url" class="form-control" name="instagram" value="{{ adopter.instagram|default:'' }}" placeholder="https://instagram.com/username">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fab fa-linkedin me-2 linkedin"></i>LinkedIn</label>
+                        <input type="url" class="form-control" name="linkedin" value="{{ adopter.linkedin|default:'' }}" placeholder="https://linkedin.com/in/username">
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Image preview functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileImage = document.getElementById('profileImage');
+        const previewImage = document.getElementById('previewImage');
+        const profileIcon = document.getElementById('profileIcon');
+        
+        if (profileImage) {
+            profileImage.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        previewImage.style.display = 'block';
+                        if (profileIcon) {
+                            profileIcon.style.display = 'none';
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+        
+        // Handle form submission via AJAX
+        const profileForm = document.getElementById('profileForm');
+        if (profileForm) {
+            profileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Close the modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+                    modal.hide();
+                    
+                    // Show success message
+                    const successMessage = document.getElementById('successMessage');
+                    const successText = document.getElementById('successText');
+                    
+                    if (data.success) {
+                        successText.textContent = data.message || 'Profile updated successfully!';
+                        successMessage.classList.remove('d-none');
+                        successMessage.classList.add('show');
+                        
+                        // Reload page after a short delay to show updated information
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 1500);
+                    } else {
+                        alert(data.message || 'An error occurred while updating your profile.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while updating your profile.');
+                });
+            });
+        }
+        
+        // Initialize toasts
+        const toastElList = document.querySelectorAll('.toast');
+        const toastList = [...toastElList].map(toastEl => new bootstrap.Toast(toastEl));
+        
+        // Show all toasts
+        toastList.forEach(toast => toast.show());
+        
+        // Check for success in URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('success') && urlParams.get('success') === 'true') {
+            const successMessage = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = urlParams.get('message') || 'Profile updated successfully!';
+            successMessage.classList.remove('d-none');
+            successMessage.classList.add('show');
+            
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    });
+</script>
+{% endblock %} 

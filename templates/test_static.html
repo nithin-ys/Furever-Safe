@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Static Test</title>
+</head>
+<body>
+    <h1>Testing Static Files</h1>
+    <p>Testing JavaScript loading:</p>
+    <div id="js-test">JavaScript not loaded</div>
+
+    <h2>Links to try:</h2>
+    <ul>
+        <li><a href="{% static 'js/common.js' %}">{% static 'js/common.js' %}</a></li>
+        <li><a href="/static/js/common.js">/static/js/common.js</a></li>
+    </ul>
+
+    <script src="{% static 'js/common.js' %}"></script>
+    <script>
+        // Test if the script loaded
+        document.getElementById('js-test').textContent = "If you see this, static files are working!";
+    </script>
+</body>
+</html> 

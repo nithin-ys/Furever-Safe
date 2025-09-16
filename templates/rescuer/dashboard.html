@@ -1,0 +1,1062 @@
+{% extends 'rescuer/base.html' %}
+
+{% block title %}Rescuer Dashboard - FurEver Safe{% endblock %}
+
+{% block content %}
+<!-- Full-screen hero with overlay text -->
+<div class="hero-container">
+    <div class="image-container">
+        <img src="/media/static_images/rescue_dog.jpg" alt="Rescue dog in need">
+    </div>
+    <div class="overlay"></div>
+    <div class="hero-content">
+        <h1 class="welcome-text">Welcome, {{ rescuer.organization_name }}!</h1>
+        <p class="subtext">Your pet rescue dashboard is ready.</p>
+    </div>
+    <div class="scroll-indicator">
+        <p>SCROLL TO EXPLORE</p>
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</div>
+
+<!-- Scrollable Dashboard Content -->
+<div class="dashboard-content">
+    <!-- 1. Quick Stats Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Quick Stats</h2>
+        </div>
+        <div class="row stats-row">
+            <div class="col-md-4 col-lg">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>12</h3>
+                        <p>Total Pets Listed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>5</h3>
+                        <p>Pets Adopted</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>8</h3>
+                        <p>Pending Applications</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>3</h3>
+                        <p>Unread Messages</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg">
+                <div class="stat-card">
+                    <div class="stat-icon bg-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>2</h3>
+                        <p>Pets Needing Action</p>
+    </div>
+        </div>
+    </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 2. Recent Activity Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Recent Activity</h2>
+        </div>
+        <div class="row">
+            <!-- Recently Added Pets -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Recently Added Pets</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>Max</h4>
+                                <p>Added on May 12, 2023</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>Luna</h4>
+                                <p>Added on May 10, 2023</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Latest Applications -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Latest Applications</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>Bella (German Shepherd)</h4>
+                                <p>Sarah Johnson - <span class="badge bg-warning text-dark">Pending</span></p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>Charlie (Tabby Cat)</h4>
+                                <p>Michael Smith - <span class="badge bg-success">Approved</span></p>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Recent Messages -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Recent Messages</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>John Davis</h4>
+                                <p>Hi, I'm interested in adopting Bella...</p>
+                                <small>Today, 10:45 AM</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-details">
+                                <h4>Emma Wilson</h4>
+                                <p>Thank you for approving my application!</p>
+                                <small>Yesterday, 3:22 PM</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 3. Action Center Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Action Center</h2>
+        </div>
+<div class="row">
+            <div class="col-md-6">
+                <div class="alert-card">
+                    <div class="alert-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4>3 Pending Application Approvals</h4>
+                        <p>Applications waiting for your review</p>
+                        <a href="#" class="btn btn-sm btn-primary">Review Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert-card">
+                    <div class="alert-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4>2 Pets Missing Photos</h4>
+                        <p>Complete pet profiles to increase adoption chances</p>
+                        <a href="#" class="btn btn-sm btn-primary">Add Photos</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert-card">
+                    <div class="alert-icon">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4>Profile Incomplete</h4>
+                        <p>Add organization details to build trust with adopters</p>
+                        <a href="#" class="btn btn-sm btn-primary">Complete Profile</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert-card">
+                    <div class="alert-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4>1 Expiring Listing</h4>
+                        <p>Roxy's listing will expire in 3 days</p>
+                        <a href="#" class="btn btn-sm btn-primary">Renew Listing</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 4. Quick Actions Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Quick Actions</h2>
+        </div>
+        <div class="row">
+            <div class="col-6 col-md">
+                <a href="{% url 'manage_pets' %}" class="action-button">
+                    <div class="action-icon">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <span>Add Pet</span>
+                </a>
+            </div>
+            <div class="col-6 col-md">
+                <a href="#" class="action-button">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <span>View Pets</span>
+                </a>
+            </div>
+            <div class="col-6 col-md">
+                <a href="#" class="action-button">
+                    <div class="action-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <span>Applications</span>
+                </a>
+            </div>
+            <div class="col-6 col-md">
+                <a href="{% url 'rescuer_inbox' %}" class="action-button">
+                    <div class="action-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <span>Messages</span>
+                </a>
+            </div>
+            <div class="col-6 col-md">
+                <a href="#" class="action-button">
+                    <div class="action-icon">
+                        <i class="fas fa-building"></i>
+    </div>
+                    <span>Organization</span>
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 5. Adoption Funnel Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Adoption Funnel</h2>
+        </div>
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="funnel-container">
+                    <div class="funnel-stage">
+                        <div class="funnel-bar bg-primary" style="width: 100%;">
+                            <span>12 Listed</span>
+                        </div>
+                    </div>
+                    <div class="funnel-stage">
+                        <div class="funnel-bar bg-info" style="width: 75%;">
+                            <span>9 Applications</span>
+                        </div>
+                    </div>
+                    <div class="funnel-stage">
+                        <div class="funnel-bar bg-warning" style="width: 58%;">
+                            <span>7 Approved</span>
+                        </div>
+                    </div>
+                    <div class="funnel-stage">
+                        <div class="funnel-bar bg-success" style="width: 42%;">
+                            <span>5 Adopted</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="funnel-legend">
+                    <div class="legend-item">
+                        <span class="legend-color bg-primary"></span>
+                        <span>Listed</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color bg-info"></span>
+                        <span>Applications</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color bg-warning"></span>
+                        <span>Approved</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color bg-success"></span>
+                        <span>Adopted</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 6. Pet Performance Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Pet Performance</h2>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="performance-card">
+                    <h3>Most Viewed Pets</h3>
+                    <div class="performance-list">
+                        <div class="performance-item">
+                            <div class="performance-details">
+                                <h4>Rex (German Shepherd)</h4>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 85%;" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">85 views</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="performance-item">
+                            <div class="performance-details">
+                                <h4>Whiskers (Siamese Cat)</h4>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 67%;" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">67 views</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="performance-card">
+                    <h3>Pets with No Applications</h3>
+                    <div class="performance-list">
+                        <div class="performance-item">
+                            <div class="performance-details">
+                                <h4>Buddy (Golden Retriever)</h4>
+                                <p>Listed for 14 days • 12 views</p>
+                                <a href="#" class="btn btn-outline-primary">Promote</a>
+                            </div>
+                        </div>
+                        <div class="performance-item">
+                            <div class="performance-details">
+                                <h4>Mittens (Tabby Cat)</h4>
+                                <p>Listed for 7 days • 5 views</p>
+                                <a href="#" class="btn btn-outline-primary">Promote</a>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+    
+    <!-- Footer Space -->
+    <div class="footer-space"></div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove any default padding/margin from main content area */
+    .content-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Hero container takes full viewport height */
+    .hero-container {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+    }
+    
+    /* Image container to hold and position the image */
+    .image-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+    
+    /* Make the image cover the entire container */
+    .image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+    
+    /* Dark overlay for better text visibility */
+    .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4); /* Dark transparent overlay */
+    }
+    
+    /* Content positioning */
+    .hero-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        width: 100%;
+        padding: 0 2rem;
+        z-index: 10;
+    }
+    
+    /* Welcome text styling */
+    .welcome-text {
+        font-size: 4.5rem;
+        font-weight: 300;
+        color: white;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+        animation: fadeInDown 1.2s ease-out;
+    }
+    
+    /* Subtext styling */
+    .subtext {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 2rem;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+        animation: fadeInUp 1.2s ease-out;
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        animation: bounce 2s infinite;
+        text-align: center;
+        z-index: 10;
+    }
+
+    .scroll-indicator p {
+        margin-bottom: 5px;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        font-weight: 600;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .scroll-indicator i {
+        font-size: 1.2rem;
+    }
+
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-10px);
+        }
+        60% {
+            transform: translateY(-5px);
+        }
+    }
+    
+    /* Dashboard Content Styling */
+    .dashboard-content {
+        background-color: #f8f9fa;
+        padding: 40px 0;
+    }
+
+    .dashboard-section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+    }
+
+    .section-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #333;
+        position: relative;
+        display: inline-block;
+        margin-bottom: 30px;
+    }
+
+    .section-header h2:after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: #6b46c1;
+    }
+
+    /* Section divider styling */
+    .section-divider {
+        max-width: 1160px;
+        margin: 25px auto 30px;
+        border-top: 1px solid rgba(0,0,0,0.08);
+    }
+
+    /* Badge styling */
+    .badge {
+        font-weight: 500;
+        padding: 5px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+    }
+
+    /* Stats Cards */
+    .stats-row {
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .stat-icon i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-details h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0;
+        color: #333;
+    }
+
+    .stat-details p {
+        margin-bottom: 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    /* Activity Cards */
+    .activity-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        padding: 20px;
+        height: 100%;
+        margin-bottom: 20px;
+    }
+
+    .activity-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .activity-details {
+        flex: 1;
+    }
+
+    .activity-details h4 {
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .activity-details p {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 3px;
+    }
+
+    .activity-details small {
+        font-size: 0.8rem;
+        color: #adb5bd;
+    }
+
+    /* Alert Cards */
+    .alert-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        display: flex;
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .alert-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .alert-icon {
+        width: 50px;
+        height: 50px;
+        background: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        color: #8B5CF6;
+        flex-shrink: 0;
+    }
+
+    .alert-icon i {
+        font-size: 1.2rem;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+    .alert-content h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+    }
+
+    .alert-content p {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+
+    /* Action Buttons */
+    .action-button {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 10px;
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        height: 100%;
+        text-decoration: none;
+    }
+
+    .action-button:hover {
+        transform: translateY(-5px);
+        background: #8B5CF6;
+        color: white;
+        text-decoration: none;
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .action-button:hover .action-icon {
+        background: white;
+        color: #8B5CF6;
+    }
+
+    .action-icon i {
+        font-size: 1.5rem;
+    }
+
+    .action-button span {
+        font-weight: 500;
+    }
+
+    /* Funnel */
+    .funnel-container {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+
+    .funnel-stage {
+        margin-bottom: 15px;
+    }
+
+    .funnel-bar {
+        height: 40px;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 500;
+        transition: width 1s ease-in-out;
+    }
+
+    .funnel-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+    }
+
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+        margin-right: 5px;
+    }
+
+    /* Performance Cards */
+    .performance-card {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        padding: 20px;
+        height: 100%;
+        margin-bottom: 20px;
+    }
+
+    .performance-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .performance-list {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .performance-item {
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .performance-details {
+        flex: 1;
+    }
+
+    .performance-details h4 {
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .performance-details p {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 12px;
+    }
+
+    .progress {
+        height: 10px;
+        border-radius: 5px;
+        margin-top: 5px;
+        background-color: #f0f0f0;
+    }
+
+    .btn-outline-primary {
+        color: #3182ce;
+        border-color: #3182ce;
+        padding: 5px 15px;
+        font-size: 0.9rem;
+        border-radius: 4px;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #3182ce;
+        color: white;
+    }
+
+    .footer-space {
+        height: 50px;
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Dark Theme Styles */
+    html.dark-theme .dashboard-content,
+    body.dark-theme .dashboard-content {
+        background-color: #1a202c;
+    }
+    
+    html.dark-theme .section-header h2,
+    body.dark-theme .section-header h2 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .section-divider,
+    body.dark-theme .section-divider {
+        border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    
+    /* Dark theme for stat cards */
+    html.dark-theme .stat-card,
+    body.dark-theme .stat-card {
+        background: #2d3748;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .stat-details h3,
+    body.dark-theme .stat-details h3 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .stat-details p,
+    body.dark-theme .stat-details p {
+        color: #a0aec0;
+    }
+    
+    /* Dark theme for activity cards */
+    html.dark-theme .activity-card,
+    body.dark-theme .activity-card {
+        background: #2d3748;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .activity-title,
+    body.dark-theme .activity-title {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .activity-item,
+    body.dark-theme .activity-item {
+        border-bottom: 1px solid #4a5568;
+    }
+    
+    html.dark-theme .activity-details h4,
+    body.dark-theme .activity-details h4 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .activity-details p,
+    body.dark-theme .activity-details p {
+        color: #a0aec0;
+    }
+    
+    html.dark-theme .activity-details small,
+    body.dark-theme .activity-details small {
+        color: #718096;
+    }
+    
+    /* Dark theme for alert cards */
+    html.dark-theme .alert-card,
+    body.dark-theme .alert-card {
+        background: #2d3748;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .alert-icon,
+    body.dark-theme .alert-icon {
+        background: #4a5568;
+    }
+    
+    html.dark-theme .alert-content h4,
+    body.dark-theme .alert-content h4 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .alert-content p,
+    body.dark-theme .alert-content p {
+        color: #a0aec0;
+    }
+    
+    /* Dark theme for action buttons */
+    html.dark-theme .action-button,
+    body.dark-theme .action-button {
+        background: #2d3748;
+        color: #e2e8f0;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .action-icon,
+    body.dark-theme .action-icon {
+        background: #4a5568;
+    }
+    
+    /* Dark theme for funnel */
+    html.dark-theme .funnel-container,
+    body.dark-theme .funnel-container {
+        background: #2d3748;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .legend-item,
+    body.dark-theme .legend-item {
+        color: #e2e8f0;
+    }
+    
+    /* Dark theme for performance cards */
+    html.dark-theme .performance-card,
+    body.dark-theme .performance-card {
+        background: #2d3748;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    html.dark-theme .performance-card h3,
+    body.dark-theme .performance-card h3 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .performance-details h4,
+    body.dark-theme .performance-details h4 {
+        color: #e2e8f0;
+    }
+    
+    html.dark-theme .performance-details p,
+    body.dark-theme .performance-details p {
+        color: #a0aec0;
+    }
+    
+    html.dark-theme .progress,
+    body.dark-theme .progress {
+        background-color: #4a5568;
+    }
+    
+    html.dark-theme .btn-outline-primary,
+    body.dark-theme .btn-outline-primary {
+        color: #63b3ed;
+        border-color: #63b3ed;
+    }
+    
+    html.dark-theme .btn-outline-primary:hover,
+    body.dark-theme .btn-outline-primary:hover {
+        background-color: #4299e1;
+        color: #1a202c;
+    }
+    
+    /* Media query for smaller screens */
+    @media (max-width: 768px) {
+        .welcome-text {
+            font-size: 3rem;
+        }
+        .subtext {
+            font-size: 1.2rem;
+        }
+        .dashboard-section {
+            padding: 20px 15px;
+        }
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+        .stat-card {
+            padding: 15px;
+        }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+        }
+        .stat-details h3 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %} 

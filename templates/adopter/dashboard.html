@@ -1,0 +1,1434 @@
+{% extends 'adopter/base.html' %}
+
+{% block title %}Adopter Dashboard - FurEver Safe{% endblock %}
+
+{% block content %}
+<!-- Full-screen hero with overlay text -->
+<div class="hero-container">
+    <div class="image-container">
+        <img src="/media/static_images/pet_owner.jpg" alt="Pet adoption">
+    </div>
+    <div class="overlay"></div>
+    <div class="hero-content">
+        <h1 class="welcome-text">Welcome back, {{ adopter.first_name }}!</h1>
+        <p class="subtext">Ready to find your perfect furry friend? Let's explore together!</p>
+    </div>
+    <div class="scroll-indicator">
+        <p>SCROLL DOWN</p>
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</div>
+
+<!-- Dashboard actions -->
+<div class="dashboard-content">
+    <!-- 1. Quick Stats Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Quick Stats</h2>
+        </div>
+        <div class="row stats-row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>{{ favorite_count|default:"0" }}</h3>
+                        <p>Saved Pets</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>{{ applications_in_progress|default:"0" }}</h3>
+                        <p>Applications in Progress</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>{{ approved_applications|default:"0" }}</h3>
+                        <p>Approved Applications</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>{{ unread_messages|default:"0" }}</h3>
+                        <p>Messages/Notifications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 2. Recommended Pets Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Recommended Pets</h2>
+            <p class="section-subtitle">Based on your preferences and location</p>
+        </div>
+        <div class="recommended-pets">
+            <div class="row">
+                {% if recommended_pets %}
+                    {% for pet in recommended_pets|slice:":4" %}
+                        <div class="col-md-3 mb-4">
+                            <div class="pet-card">
+                                <div class="pet-image">
+                                    {% if pet.image_url %}
+                                        <img src="{{ pet.image_url }}" alt="{{ pet.name }}">
+                                    {% else %}
+                                        <div class="no-image">
+                                            <i class="fas fa-paw"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="pet-details">
+                                    <h3>{{ pet.name }}</h3>
+                                    <p>{{ pet.breed }} • {{ pet.age }}</p>
+                                    <div class="pet-actions">
+                                        <a href="{% url 'pet_detail' pet.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                        <a href="{% url 'apply_adoption' pet.id %}" class="btn btn-sm btn-primary">Apply</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-search fa-3x mb-3"></i>
+                            <h4>No recommendations yet</h4>
+                            <p>Complete your profile or browse more pets to get personalized recommendations</p>
+                            <a href="{% url 'pet_list' %}" class="btn btn-primary mt-3">Find Pets</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 3. Application Status Tracker -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Application Status Tracker</h2>
+        </div>
+        <div class="application-tracker">
+            {% if applications %}
+                <div class="table-responsive">
+                    <table class="application-table">
+                        <thead>
+                            <tr>
+                                <th>Pet</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in applications|slice:":3" %}
+                                <tr>
+                                    <td class="pet-info">
+                                        {% if application.pet.image_url %}
+                                            <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}" class="pet-thumbnail">
+                                        {% else %}
+                                            <div class="pet-thumbnail-placeholder">
+                                                <i class="fas fa-paw"></i>
+                                            </div>
+                                        {% endif %}
+                                        <span>{{ application.pet.name }}</span>
+                                    </td>
+                                    <td>{{ application.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if application.status == 'pending' %}
+                                            <span class="status-badge status-pending">Under Review</span>
+                                        {% elif application.status == 'approved' %}
+                                            <span class="status-badge status-approved">Approved</span>
+                                        {% elif application.status == 'rejected' %}
+                                            <span class="status-badge status-rejected">Rejected</span>
+                                        {% else %}
+                                            <span class="status-badge status-submitted">Submitted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="action-buttons">
+                                        <a href="{% url 'application_detail' application.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                        <a href="{% url 'message_rescuer' application.rescuer_id %}" class="btn btn-sm btn-outline-info">Message</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if applications|length > 3 %}
+                    <div class="text-center mt-3">
+                        <a href="{% url 'my_applications' %}" class="btn btn-outline-primary">View All Applications</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                        <h4>No applications yet</h4>
+                        <p>Start your pet adoption journey by applying for a pet</p>
+                        <a href="{% url 'pet_list' %}" class="btn btn-primary mt-3">Find Pets</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 4. Recent Activity -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Recent Activity</h2>
+        </div>
+        <div class="row">
+            <!-- Recently Viewed Pets -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Recently Viewed</h3>
+                    <div class="activity-list">
+                        {% if recently_viewed_pets %}
+                            {% for pet in recently_viewed_pets|slice:":3" %}
+                                <div class="activity-item">
+                                    <div class="activity-image">
+                                        {% if pet.image_url %}
+                                            <img src="{{ pet.image_url }}" alt="{{ pet.name }}">
+                                        {% else %}
+                                            <div class="image-placeholder">
+                                                <i class="fas fa-paw"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="activity-details">
+                                        <h4>{{ pet.name }}</h4>
+                                        <p>{{ pet.breed }} • Viewed {{ pet.viewed_at|timesince }} ago</p>
+                                        <a href="{% url 'pet_detail' pet.id %}" class="btn btn-sm btn-outline-primary">View Again</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-activity">
+                                <i class="fas fa-search"></i>
+                                <p>No recently viewed pets</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Messages -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Recent Messages</h3>
+                    <div class="activity-list">
+                        {% if recent_messages %}
+                            {% for message in recent_messages|slice:":3" %}
+                                <div class="activity-item">
+                                    <div class="activity-image">
+                                        {% if message.sender_image %}
+                                            <img src="{{ message.sender_image }}" alt="{{ message.sender_name }}">
+                                        {% else %}
+                                            <div class="image-placeholder">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="activity-details">
+                                        <h4>{{ message.sender_name }}</h4>
+                                        <p class="message-preview">{{ message.content|truncatechars:40 }}</p>
+                                        <small>{{ message.sent_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-activity">
+                                <i class="fas fa-envelope"></i>
+                                <p>No recent messages</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expiring Applications -->
+            <div class="col-md-4">
+                <div class="activity-card">
+                    <h3 class="activity-title">Expiring Soon</h3>
+                    <div class="activity-list">
+                        {% if expiring_applications %}
+                            {% for application in expiring_applications|slice:":3" %}
+                                <div class="activity-item">
+                                    <div class="activity-image">
+                                        {% if application.pet.image_url %}
+                                            <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}">
+                                        {% else %}
+                                            <div class="image-placeholder">
+                                                <i class="fas fa-paw"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="activity-details">
+                                        <h4>{{ application.pet.name }}</h4>
+                                        <p>Application expires in {{ application.expires_in }} days</p>
+                                        <a href="{% url 'application_detail' application.id %}" class="btn btn-sm btn-outline-warning">Check Status</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-activity">
+                                <i class="fas fa-calendar-alt"></i>
+                                <p>No expiring applications</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 5. Alerts / To-Do -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Alerts & To-Do</h2>
+        </div>
+        <div class="row">
+            {% if alerts %}
+                {% for alert in alerts %}
+                    <div class="col-lg-6">
+                        <div class="alert-card">
+                            <div class="alert-icon">
+                                <i class="{{ alert.icon }}"></i>
+                            </div>
+                            <div class="alert-content">
+                                <h4>{{ alert.title }}</h4>
+                                <p>{{ alert.description }}</p>
+                                {% if alert.action_url %}
+                                    <a href="{{ alert.action_url }}" class="btn btn-sm btn-primary">{{ alert.action_text }}</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <!-- Default Alerts -->
+                <div class="col-lg-6">
+                    <div class="alert-card">
+                        <div class="alert-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>Complete Your Profile</h4>
+                            <p>Add more details to your profile to improve your adoption chances</p>
+                            <a href="{% url 'profile' %}" class="btn btn-sm btn-primary">Update Profile</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="alert-card">
+                        <div class="alert-icon">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>New Pets Matching Your Preferences</h4>
+                            <p>We've found 3 new pets that match what you're looking for</p>
+                            <a href="{% url 'pet_list' %}" class="btn btn-sm btn-primary">View Matches</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="alert-card">
+                        <div class="alert-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>New Messages</h4>
+                            <p>You have 2 unread messages from rescuers</p>
+                            <a href="{% url 'inbox' %}" class="btn btn-sm btn-primary">Read Messages</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="alert-card">
+                        <div class="alert-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h4>Follow Up on Pending Applications</h4>
+                            <p>You have applications awaiting additional information</p>
+                            <a href="{% url 'my_applications' %}" class="btn btn-sm btn-primary">Review Applications</a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 6. Pet Search Filters Widget -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Find Your Perfect Match</h2>
+        </div>
+        <div class="search-filters-container">
+            <form method="get" action="{% url 'pet_list' %}" class="search-filters-form">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="form-group">
+                            <label for="pet-type">Pet Type</label>
+                            <select id="pet-type" name="type" class="form-control">
+                                <option value="">All Types</option>
+                                <option value="dog">Dogs</option>
+                                <option value="cat">Cats</option>
+                                <option value="bird">Birds</option>
+                                <option value="small_animal">Small Animals</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <select id="age" name="age" class="form-control">
+                                <option value="">Any Age</option>
+                                <option value="baby">Baby</option>
+                                <option value="young">Young</option>
+                                <option value="adult">Adult</option>
+                                <option value="senior">Senior</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="form-group">
+                            <label for="size">Size</label>
+                            <select id="size" name="size" class="form-control">
+                                <option value="">Any Size</option>
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                                <option value="xlarge">Extra Large</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" class="form-control" placeholder="City or Zip Code">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary search-btn">
+                        <i class="fas fa-search me-2"></i> Search Pets
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- 7. Grooming Resources Section -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Pet Grooming Resources</h2>
+            <p class="section-subtitle">Tips and services to keep your pet looking their best</p>
+        </div>
+        <div class="grooming-container">
+            <div class="row">
+                <!-- Grooming Tips Cards -->
+                <div class="col-md-4">
+                    <div class="grooming-card">
+                        <div class="grooming-card-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3>Grooming Guides</h3>
+                        <p>Learn the basics of pet grooming with our comprehensive guides for different breeds and pet types.</p>
+                        <a href="#" class="btn btn-sm btn-outline-primary">View Guides</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="grooming-card">
+                        <div class="grooming-card-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h3>Tutorial Videos</h3>
+                        <p>Watch step-by-step video tutorials on how to groom your pets at home safely and effectively.</p>
+                        <a href="#" class="btn btn-sm btn-outline-primary">Watch Videos</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="grooming-card">
+                        <div class="grooming-card-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3>Local Groomers</h3>
+                        <p>Find professional pet groomers near you with ratings and reviews from other pet owners.</p>
+                        <a href="#" class="btn btn-sm btn-outline-primary">Find Groomers</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grooming Checklist -->
+            <div class="grooming-checklist-container mt-4">
+                <h3 class="checklist-title">Grooming Checklist</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="checklist-card">
+                            <h4>For Dogs</h4>
+                            <ul class="checklist-items">
+                                <li><i class="fas fa-check-circle"></i> Regular brushing (2-3 times per week)</li>
+                                <li><i class="fas fa-check-circle"></i> Bath every 4-6 weeks</li>
+                                <li><i class="fas fa-check-circle"></i> Nail trimming monthly</li>
+                                <li><i class="fas fa-check-circle"></i> Teeth cleaning 2-3 times per week</li>
+                                <li><i class="fas fa-check-circle"></i> Ear cleaning every 2 weeks</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="checklist-card">
+                            <h4>For Cats</h4>
+                            <ul class="checklist-items">
+                                <li><i class="fas fa-check-circle"></i> Brushing 1-2 times per week</li>
+                                <li><i class="fas fa-check-circle"></i> Bath only when necessary</li>
+                                <li><i class="fas fa-check-circle"></i> Nail trimming every 2 weeks</li>
+                                <li><i class="fas fa-check-circle"></i> Teeth brushing 2-3 times per week</li>
+                                <li><i class="fas fa-check-circle"></i> Check ears weekly</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <hr class="section-divider">
+    
+    <!-- Quick Actions Section - Move to the end -->
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Quick Actions</h2>
+        </div>
+        <div class="actions-container">
+            <a href="{% url 'pet_list' %}" class="action-button primary">
+                <i class="fas fa-search me-2"></i> Find Pets
+            </a>
+            <a href="{% url 'favorite_pets' %}" class="action-button outline">
+                <i class="fas fa-heart me-2"></i> View Favorites
+            </a>
+            <a href="{% url 'inbox' %}" class="action-button outline">
+                <i class="fas fa-envelope me-2"></i> Check Messages
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove any default padding/margin from main content area */
+    .content-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Hero container takes full viewport height */
+    .hero-container {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+    }
+    
+    /* Image container to hold and position the image */
+    .image-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+    
+    /* Make the image cover the entire container */
+    .image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+    
+    /* Dark overlay for better text visibility */
+    .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4); /* Dark transparent overlay */
+    }
+    
+    /* Content positioning */
+    .hero-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        width: 100%;
+        padding: 0 2rem;
+        z-index: 10;
+    }
+    
+    /* Welcome text styling */
+    .welcome-text {
+        font-size: 4.5rem;
+        font-weight: 300;
+        color: white;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+        animation: fadeInDown 1.2s ease-out;
+    }
+    
+    /* Subtext styling */
+    .subtext {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 2rem;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+        animation: fadeInUp 1.2s ease-out;
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        animation: bounce 2s infinite;
+        text-align: center;
+        z-index: 10;
+    }
+
+    .scroll-indicator p {
+        margin-bottom: 5px;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        font-weight: 600;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .scroll-indicator i {
+        font-size: 1.2rem;
+    }
+
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-10px);
+        }
+        60% {
+            transform: translateY(-5px);
+        }
+    }
+    
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Dashboard Content Styling */
+    .dashboard-content {
+        background-color: var(--bg-color, #121212);
+        padding: 3rem 0;
+    }
+    
+    .dashboard-section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem 2rem;
+    }
+    
+    .section-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .section-header h2 {
+        font-size: 2rem;
+        color: var(--text-color, white);
+        position: relative;
+        display: inline-block;
+        padding-bottom: 10px;
+    }
+    
+    .section-header h2:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        border-radius: 3px;
+    }
+    
+    .section-subtitle {
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+    
+    /* Stats Cards */
+    .stats-row {
+        margin-bottom: 20px;
+    }
+    
+    .stat-card {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover, rgba(0, 0, 0, 0.15));
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .bg-primary {
+        background: linear-gradient(135deg, #8a6cff 0%, #6c47ff 100%);
+    }
+    
+    .bg-info {
+        background: linear-gradient(135deg, #56ccf2 0%, #2f80ed 100%);
+    }
+    
+    .bg-success {
+        background: linear-gradient(135deg, #6fcf97 0%, #27ae60 100%);
+    }
+    
+    .bg-warning {
+        background: linear-gradient(135deg, #f2c94c 0%, #f2994a 100%);
+    }
+    
+    .stat-details h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-color, white);
+        margin-bottom: 5px;
+    }
+    
+    .stat-details p {
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+    
+    /* Recommended Pets */
+    .pet-card {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .pet-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover, rgba(0, 0, 0, 0.15));
+    }
+    
+    .pet-image {
+        height: 200px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .pet-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .no-image {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #2c3e50 0%, #4a5568 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .pet-details {
+        padding: 15px;
+    }
+    
+    .pet-details h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 5px;
+    }
+    
+    .pet-details p {
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+    
+    .pet-actions {
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    /* Section Dividers */
+    .section-divider {
+        border: 0;
+        height: 1px;
+        background: var(--border-color, rgba(255, 255, 255, 0.1));
+        margin: 2rem auto;
+        max-width: 1170px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        padding: 2rem;
+    }
+    
+    .empty-state i {
+        color: var(--icon-muted, rgba(255, 255, 255, 0.3));
+    }
+    
+    .empty-state h4 {
+        color: var(--text-color, white);
+        margin: 1rem 0;
+    }
+    
+    /* Quick Actions */
+    .actions-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .action-button {
+        width: 100%;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .action-button.primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+    }
+
+    .action-button.outline {
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+    }
+
+    .action-button:hover {
+        transform: translateY(-2px);
+    }
+
+    .action-button.primary:hover {
+        box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+    }
+
+    .action-button.outline:hover {
+        background: rgba(139, 92, 246, 0.05);
+    }
+    
+    /* Application Tracker */
+    .application-table {
+        width: 100%;
+        color: var(--text-color, white);
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+    
+    .application-table thead th {
+        padding: 10px 15px;
+        font-weight: 500;
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    }
+    
+    .application-table tbody tr {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .application-table tbody tr:hover {
+        background: var(--card-bg-hover, rgba(255, 255, 255, 0.08));
+        transform: translateY(-2px);
+    }
+    
+    .application-table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+    
+    .pet-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .pet-thumbnail {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 10px;
+    }
+    
+    .pet-thumbnail-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2c3e50 0%, #4a5568 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.3);
+        margin-right: 10px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .status-submitted {
+        background: rgba(108, 117, 125, 0.2);
+        color: #adb5bd;
+    }
+    
+    .status-pending {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+    
+    .status-approved {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+    
+    .status-rejected {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+    }
+    
+    .action-buttons .btn {
+        margin-right: 5px;
+    }
+    
+    /* Activity Cards */
+    .activity-card {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 20px;
+        height: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+    }
+    
+    .activity-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover, rgba(0, 0, 0, 0.15));
+    }
+    
+    .activity-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    }
+    
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .activity-item {
+        display: flex;
+        background: var(--card-bg-secondary, rgba(255, 255, 255, 0.03));
+        border-radius: 10px;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .activity-item:hover {
+        background: var(--card-bg-hover, rgba(255, 255, 255, 0.05));
+    }
+    
+    .activity-image {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    
+    .activity-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .image-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #2c3e50 0%, #4a5568 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .activity-details {
+        flex-grow: 1;
+    }
+    
+    .activity-details h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 5px;
+    }
+    
+    .activity-details p {
+        font-size: 0.85rem;
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        margin-bottom: 8px;
+    }
+    
+    .activity-details small {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+        display: block;
+        margin-top: 5px;
+    }
+    
+    .message-preview {
+        font-style: italic;
+    }
+    
+    .empty-activity {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 0;
+        color: var(--icon-muted, rgba(255, 255, 255, 0.3));
+    }
+    
+    .empty-activity i {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    
+    .empty-activity p {
+        font-size: 0.9rem;
+    }
+    
+    /* Alert Cards */
+    .alert-card {
+        display: flex;
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+    }
+    
+    .alert-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover, rgba(0, 0, 0, 0.15));
+    }
+    
+    .alert-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8a6cff 0%, #6c47ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        color: white;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    
+    .alert-content {
+        flex-grow: 1;
+    }
+    
+    .alert-content h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 5px;
+    }
+    
+    .alert-content p {
+        font-size: 0.9rem;
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        margin-bottom: 15px;
+    }
+    
+    /* Search Filters */
+    .search-filters-container {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 25px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+    }
+    
+    .search-filters-form label {
+        display: block;
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+    
+    .search-filters-form .form-control {
+        background: var(--input-bg, rgba(255, 255, 255, 0.08));
+        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+        color: var(--text-color, white);
+        border-radius: 10px;
+        padding: 10px 15px;
+    }
+    
+    .search-filters-form .form-control:focus {
+        background: var(--input-bg-focus, rgba(255, 255, 255, 0.12));
+        border-color: rgba(108, 71, 255, 0.5);
+        box-shadow: 0 0 0 0.2rem rgba(108, 71, 255, 0.25);
+    }
+    
+    .search-filters-form .form-control::placeholder {
+        color: var(--placeholder-color, rgba(255, 255, 255, 0.4));
+    }
+    
+    .search-btn {
+        padding: 10px 30px;
+        font-weight: 500;
+        background: linear-gradient(135deg, #8a6cff 0%, #6c47ff 100%);
+        border: none;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(108, 71, 255, 0.3);
+    }
+    
+    /* Grooming Section Styles */
+    .grooming-card {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 25px;
+        height: 100%;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+        margin-bottom: 20px;
+    }
+    
+    .grooming-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-color-hover, rgba(0, 0, 0, 0.15));
+    }
+    
+    .grooming-card-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8a6cff 0%, #6c47ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .grooming-card h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 15px;
+    }
+    
+    .grooming-card p {
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    .grooming-checklist-container {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 15px var(--shadow-color, rgba(0, 0, 0, 0.1));
+    }
+    
+    .checklist-title {
+        text-align: center;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    }
+    
+    .checklist-card {
+        background: var(--card-bg-secondary, rgba(255, 255, 255, 0.03));
+        border-radius: 12px;
+        padding: 20px;
+        height: 100%;
+        margin-bottom: 20px;
+    }
+    
+    .checklist-card h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color, white);
+        margin-bottom: 15px;
+        text-align: center;
+    }
+    
+    .checklist-items {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .checklist-items li {
+        display: flex;
+        align-items: center;
+        color: var(--text-muted, rgba(255, 255, 255, 0.7));
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border-color, rgba(255, 255, 255, 0.1));
+    }
+    
+    .checklist-items li:last-child {
+        border-bottom: none;
+    }
+    
+    .checklist-items li i {
+        color: #28a745;
+        margin-right: 10px;
+    }
+    
+    /* Media Queries */
+    @media (max-width: 991px) {
+        .welcome-text {
+            font-size: 3rem;
+        }
+        
+        .subtext {
+            font-size: 1.2rem;
+        }
+    }
+    
+    @media (max-width: 767px) {
+        .welcome-text {
+            font-size: 2.5rem;
+        }
+        
+        .subtext {
+            font-size: 1rem;
+        }
+        
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .stat-card {
+            padding: 15px;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+        }
+        
+        .stat-details h3 {
+            font-size: 1.5rem;
+        }
+        
+        .application-table thead {
+            display: none;
+        }
+        
+        .application-table tbody td {
+            display: block;
+            text-align: right;
+            padding: 10px 15px;
+            position: relative;
+        }
+        
+        .application-table tbody td:before {
+            content: attr(data-label);
+            float: left;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .pet-info {
+            justify-content: flex-end;
+        }
+        
+        .alert-card {
+            flex-direction: column;
+        }
+        
+        .alert-icon {
+            margin-bottom: 15px;
+            margin-right: 0;
+            align-self: center;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if theme is stored in localStorage or session
+    const theme = localStorage.getItem('theme') || sessionStorage.getItem('theme') || 'dark';
+    applyTheme(theme);
+    
+    // Listen for theme change events
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'theme') {
+            applyTheme(e.newValue);
+        }
+    });
+    
+    // Function to apply theme
+    function applyTheme(theme) {
+        const root = document.documentElement;
+        
+        if (theme === 'light') {
+            // Light theme variables
+            root.style.setProperty('--bg-color', '#ffffff');
+            root.style.setProperty('--text-color', '#333333');
+            root.style.setProperty('--text-muted', 'rgba(0, 0, 0, 0.6)');
+            root.style.setProperty('--card-bg', 'rgba(0, 0, 0, 0.03)');
+            root.style.setProperty('--card-bg-hover', 'rgba(0, 0, 0, 0.05)');
+            root.style.setProperty('--card-bg-secondary', 'rgba(0, 0, 0, 0.02)');
+            root.style.setProperty('--border-color', 'rgba(0, 0, 0, 0.1)');
+            root.style.setProperty('--shadow-color', 'rgba(0, 0, 0, 0.05)');
+            root.style.setProperty('--shadow-color-hover', 'rgba(0, 0, 0, 0.1)');
+            root.style.setProperty('--icon-muted', 'rgba(0, 0, 0, 0.3)');
+            root.style.setProperty('--input-bg', 'rgba(0, 0, 0, 0.03)');
+            root.style.setProperty('--input-bg-focus', 'rgba(0, 0, 0, 0.05)');
+            root.style.setProperty('--placeholder-color', 'rgba(0, 0, 0, 0.3)');
+        } else {
+            // Dark theme variables
+            root.style.setProperty('--bg-color', '#121212');
+            root.style.setProperty('--text-color', 'white');
+            root.style.setProperty('--text-muted', 'rgba(255, 255, 255, 0.7)');
+            root.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.05)');
+            root.style.setProperty('--card-bg-hover', 'rgba(255, 255, 255, 0.08)');
+            root.style.setProperty('--card-bg-secondary', 'rgba(255, 255, 255, 0.03)');
+            root.style.setProperty('--border-color', 'rgba(255, 255, 255, 0.1)');
+            root.style.setProperty('--shadow-color', 'rgba(0, 0, 0, 0.1)');
+            root.style.setProperty('--shadow-color-hover', 'rgba(0, 0, 0, 0.15)');
+            root.style.setProperty('--icon-muted', 'rgba(255, 255, 255, 0.3)');
+            root.style.setProperty('--input-bg', 'rgba(255, 255, 255, 0.08)');
+            root.style.setProperty('--input-bg-focus', 'rgba(255, 255, 255, 0.12)');
+            root.style.setProperty('--placeholder-color', 'rgba(255, 255, 255, 0.4)');
+        }
+    }
+});
+</script>
+{% endblock %} 

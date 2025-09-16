@@ -1,0 +1,421 @@
+{% extends 'adopter/base.html' %}
+
+{% block title %}My Applications - FurEver Safe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">My Adoption Applications</h2>
+    
+    {% if messages %}
+    <div class="messages mb-4">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Applications List -->
+    <div class="row">
+        <div class="col-12">
+            {% if applications %}
+                {% for application in applications %}
+                <div class="application-card mb-4">
+                    <div class="card">
+                        <div class="card-header application-header {% if application.status == 'pending' %}bg-warning{% elif application.status == 'approved' %}bg-success{% elif application.status == 'canceled' %}bg-secondary{% else %}bg-danger{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 text-white">{{ application.pet.name }}</h5>
+                                <span class="badge bg-white text-dark">{{ application.status|title }}</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Pet Image -->
+                                <div class="col-md-3">
+                                    {% if application.pet.image_url %}
+                                        <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}" class="img-fluid rounded mb-3 mb-md-0" style="max-height: 150px; width: 100%; object-fit: cover;">
+                                    {% else %}
+                                        <div class="placeholder-image">
+                                            <i class="fas fa-paw fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Application Details -->
+                                <div class="col-md-6">
+                                    <h5>Application Details</h5>
+                                    <p><strong>Pet:</strong> {{ application.pet.name }} ({{ application.pet.breed }})</p>
+                                    <p><strong>Rescuer:</strong> {{ application.rescuer.organization_name }}</p>
+                                    <p><strong>Submitted On:</strong> {{ application.application_date|date:"F d, Y" }}</p>
+                                    <p><strong>Status:</strong> 
+                                        <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% elif application.status == 'canceled' %}bg-secondary{% else %}bg-warning{% endif %}">
+                                            {{ application.status|title }}
+                                        </span>
+                                    </p>
+                                    {% if application.status_notes %}
+                                    <p><strong>Notes:</strong> {{ application.status_notes }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="col-md-3 text-end">
+                                    <button class="btn btn-primary mb-2 view-details-btn w-100" data-bs-toggle="modal" data-bs-target="#applicationModal{{ application.id }}">
+                                        <i class="fas fa-eye me-1"></i> View Details
+                                    </button>
+                                    {% if application.status == 'approved' %}
+                                    <div class="text-center">
+                                        <form action="{% url 'start_conversation' %}" method="POST">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="rescuer_id" value="{{ application.rescuer_id }}">
+                                            <input type="hidden" name="pet_id" value="{{ application.pet_id }}">
+                                            <input type="hidden" name="application_id" value="{{ application.id }}">
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="fas fa-comments me-1"></i> Contact Rescuer
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% elif application.status == 'pending' %}
+                                    <button class="btn btn-danger w-100 cancel-btn" data-application-id="{{ application.id }}">
+                                        <i class="fas fa-times-circle me-1"></i> Cancel Request
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Details Modal -->
+                <div class="modal fade" id="applicationModal{{ application.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Application for {{ application.pet.name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="application-header mb-4">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5>Your Application Details</h5>
+                                            <p class="text-muted">Submitted on {{ application.application_date|date:"F d, Y" }}</p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% elif application.status == 'canceled' %}bg-secondary{% else %}bg-warning{% endif %} p-2">
+                                                {{ application.status|title }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header bg-light">
+                                                <h6 class="mb-0">Pet Information</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="d-flex mb-3">
+                                                    {% if application.pet.image_url %}
+                                                        <img src="{{ application.pet.image_url }}" alt="{{ application.pet.name }}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="placeholder-image me-3" style="width: 80px; height: 80px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+                                                            <i class="fas fa-paw fa-2x text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h5 class="mb-1">{{ application.pet.name }}</h5>
+                                                        <p class="mb-0 text-muted">{{ application.pet.breed }}</p>
+                                                    </div>
+                                                </div>
+                                                <p><strong>Type:</strong> {{ application.pet.type }}</p>
+                                                <p><strong>Age:</strong> {{ application.pet.age }}</p>
+                                                <p class="mb-0"><strong>Gender:</strong> {{ application.pet.gender }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header bg-light">
+                                                <h6 class="mb-0">Rescuer Information</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <p><strong>Organization:</strong> {{ application.rescuer.organization_name }}</p>
+                                                <p><strong>Contact Person:</strong> {{ application.rescuer.contact_person }}</p>
+                                                <p><strong>Email:</strong> <a href="mailto:{{ application.rescuer.email }}">{{ application.rescuer.email }}</a></p>
+                                                <p><strong>Phone:</strong> <a href="tel:{{ application.rescuer.phone_number }}">{{ application.rescuer.phone_number }}</a></p>
+                                                <p class="mb-0"><strong>Address:</strong> {{ application.rescuer.address }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <div class="card">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Your Application</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <p><strong>Housing Type:</strong> {{ application.housing_type }}</p>
+                                                    <p><strong>Has Yard:</strong> {% if application.has_yard %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Occupation:</strong> {{ application.occupation }}</p>
+                                                    <p><strong>Has Other Pets:</strong> {% if application.has_other_pets %}Yes{% else %}No{% endif %}</p>
+                                                </div>
+                                            </div>
+                                            
+                                            {% if application.other_pets_details %}
+                                            <p><strong>Other Pets:</strong></p>
+                                            <div class="p-3 bg-light rounded mb-3">
+                                                {{ application.other_pets_details|linebreaks }}
+                                            </div>
+                                            {% endif %}
+                                            
+                                            <p><strong>Previous Pet Experience:</strong></p>
+                                            <div class="p-3 bg-light rounded mb-3">
+                                                {{ application.previous_pet_experience|linebreaks }}
+                                            </div>
+                                            
+                                            <p><strong>Reason for Adoption:</strong></p>
+                                            <div class="p-3 bg-light rounded mb-3">
+                                                {{ application.reason_for_adoption|linebreaks }}
+                                            </div>
+                                            
+                                            {% if application.additional_comments %}
+                                            <p><strong>Additional Comments:</strong></p>
+                                            <div class="p-3 bg-light rounded mb-0">
+                                                {{ application.additional_comments|linebreaks }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="application-status mb-4">
+                                    <div class="card">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Application Status</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <h5 class="mb-0 me-2">Current Status:</h5>
+                                                <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% elif application.status == 'canceled' %}bg-secondary{% else %}bg-warning{% endif %} p-2">
+                                                    {{ application.status|title }}
+                                                </span>
+                                            </div>
+                                            
+                                            {% if application.status_notes %}
+                                            <div class="alert {% if application.status == 'approved' %}alert-success{% elif application.status == 'rejected' %}alert-danger{% else %}alert-warning{% endif %} mb-0">
+                                                {{ application.status_notes|linebreaks }}
+                                            </div>
+                                            {% endif %}
+                                            
+                                            {% if application.status == 'approved' %}
+                                            <div class="text-center">
+                                                <form action="{% url 'start_conversation' %}" method="POST">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="rescuer_id" value="{{ application.rescuer_id }}">
+                                                    <input type="hidden" name="pet_id" value="{{ application.pet_id }}">
+                                                    <input type="hidden" name="application_id" value="{{ application.id }}">
+                                                    <button type="submit" class="btn btn-success">
+                                                        <i class="fas fa-comments me-1"></i> Contact Rescuer
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if application.status == 'approved' %}
+                                <div class="text-center">
+                                    <a href="#" class="btn btn-success">
+                                        <i class="fas fa-comments me-1"></i> Contact Rescuer to Finalize Adoption
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Applications Yet</h5>
+                        <p class="text-muted">You haven't submitted any adoption applications</p>
+                        <a href="{% url 'pet_list' %}" class="btn btn-primary mt-3">
+                            <i class="fas fa-search me-2"></i> Find Pets to Adopt
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Cancellation Confirmation Modal -->
+<div class="modal fade" id="cancelConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Application</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this adoption application?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Keep Application</button>
+                <button type="button" class="btn btn-danger" id="confirmCancel">Yes, Cancel Application</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .application-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .application-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .application-header {
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .placeholder-image {
+        background: #f8f9fa;
+        width: 100%;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+    }
+    
+    .view-details-btn {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        border: none;
+        box-shadow: 0 4px 6px rgba(139, 92, 246, 0.2);
+    }
+    
+    .view-details-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(139, 92, 246, 0.3);
+    }
+    
+    .empty-state {
+        padding: 40px 0;
+    }
+    
+    .cancel-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Function to show toast notification
+        function showToast(message, type = 'success') {
+            // Create toast container if it doesn't exist
+            if (!$('.toast-container').length) {
+                $('body').append('<div class="toast-container position-fixed bottom-0 end-0 p-3"></div>');
+            }
+            
+            const toastId = 'toast-' + Date.now();
+            const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            
+            const toast = `
+                <div id="${toastId}" class="toast ${bgClass} text-white" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-body d-flex align-items-center">
+                        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                        ${message}
+                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            $('.toast-container').append(toast);
+            
+            // Initialize and show the toast
+            const toastEl = new bootstrap.Toast(document.getElementById(toastId), {
+                autohide: true,
+                delay: 3000
+            });
+            toastEl.show();
+            
+            // Remove from DOM after hiding
+            $(`#${toastId}`).on('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+        
+        // Store the application ID when cancel button is clicked
+        let applicationIdToCancel = null;
+        
+        $('.cancel-btn').click(function() {
+            applicationIdToCancel = $(this).data('application-id');
+            $('#cancelConfirmModal').modal('show');
+        });
+        
+        // Handle the confirmation
+        $('#confirmCancel').click(function() {
+            if (!applicationIdToCancel) return;
+            
+            $.ajax({
+                url: "{% url 'cancel_application' %}",
+                type: "POST",
+                data: {
+                    'application_id': applicationIdToCancel,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Hide the modal
+                        $('#cancelConfirmModal').modal('hide');
+                        
+                        // Show success message
+                        showToast(response.message || 'Application canceled successfully');
+                        
+                        // Reload the page after a short delay
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        showToast('Error: ' + (response.error || 'Unknown error'), 'error');
+                        $('#cancelConfirmModal').modal('hide');
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'An error occurred';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    showToast('Error: ' + errorMsg, 'error');
+                    $('#cancelConfirmModal').modal('hide');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %} 

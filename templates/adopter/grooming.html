@@ -1,0 +1,1404 @@
+{% extends 'adopter/base.html' %}
+{% load static %}
+
+{% block title %}Pet Grooming - FurEver Safe{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="mb-4">Pet Grooming Services</h2>
+                    
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i> Our partner grooming services offer special discounts for pets adopted through FurEver Safe.
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs mb-4" id="groomingTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="services-tab" data-bs-toggle="tab" data-bs-target="#services" type="button" role="tab" aria-controls="services" aria-selected="true">Services</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="booking-tab" data-bs-toggle="tab" data-bs-target="#booking" type="button" role="tab" aria-controls="booking" aria-selected="false">Book Appointment</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="groomers-tab" data-bs-toggle="tab" data-bs-target="#groomers" type="button" role="tab" aria-controls="groomers" aria-selected="false">Groomers</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="gallery-tab" data-bs-toggle="tab" data-bs-target="#gallery" type="button" role="tab" aria-controls="gallery" aria-selected="false">Gallery</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">Reviews</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="faq-tab" data-bs-toggle="tab" data-bs-target="#faq" type="button" role="tab" aria-controls="faq" aria-selected="false">FAQ</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="more-tab" data-bs-toggle="tab" data-bs-target="#more" type="button" role="tab" aria-controls="more" aria-selected="false">More Info</button>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="groomingTabContent">
+                        <!-- 1. Service Overview Tab -->
+                        <div class="tab-pane fade show active" id="services" role="tabpanel" aria-labelledby="services-tab">
+                            <h4 class="mb-4">Service Overview</h4>
+                            
+                            <p class="mb-4">We offer comprehensive grooming services for all types of pets. Our experienced groomers use premium products and gentle techniques to ensure your pet looks and feels their best.</p>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Types of Pets We Handle</h5>
+                                    <ul class="list-group mb-4">
+                                        <li class="list-group-item d-flex align-items-center">
+                                            <i class="fas fa-dog me-3 text-primary"></i> Dogs (all breeds and sizes)
+                                        </li>
+                                        <li class="list-group-item d-flex align-items-center">
+                                            <i class="fas fa-cat me-3 text-primary"></i> Cats (all breeds)
+                                        </li>
+                                        <li class="list-group-item d-flex align-items-center">
+                                            <i class="fas fa-rabbit me-3 text-primary"></i> Small pets (rabbits, guinea pigs)
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Popular Packages</h5>
+                                    <div class="card mb-3">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Basic Package - $45</h6>
+                                            <p class="card-text small">Bath, brush, nail trim, ear cleaning (45 min)</p>
+                                        </div>
+                                    </div>
+                                    <div class="card mb-3">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Premium Package - $75</h6>
+                                            <p class="card-text small">Bath, full haircut, nail trim, ear cleaning, teeth brushing (90 min)</p>
+                                        </div>
+                                    </div>
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Deluxe Spa - $95</h6>
+                                            <p class="card-text small">All premium services plus flea treatment, specialty shampoo, and cologne (120 min)</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mb-3">Individual Services</h5>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Description</th>
+                                            <th>Duration</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><i class="fas fa-bath me-2 text-primary"></i> Bath & Brush</td>
+                                            <td>Complete bathing service with premium shampoo and thorough brushing</td>
+                                            <td>30 min</td>
+                                            <td>$35</td>
+                                        </tr>
+                                        <tr>
+                                            <td><i class="fas fa-cut me-2 text-primary"></i> Haircut & Styling</td>
+                                            <td>Professional haircut and styling by certified pet groomers</td>
+                                            <td>45-60 min</td>
+                                            <td>$45</td>
+                                        </tr>
+                                        <tr>
+                                            <td><i class="fas fa-paw me-2 text-primary"></i> Nail Trim & Paw Care</td>
+                                            <td>Careful nail trimming and paw pad maintenance</td>
+                                            <td>15 min</td>
+                                            <td>$15</td>
+                                        </tr>
+                                        <tr>
+                                            <td><i class="fas fa-tooth me-2 text-primary"></i> Teeth Cleaning</td>
+                                            <td>Dental hygiene service to keep your pet's teeth clean and healthy</td>
+                                            <td>15 min</td>
+                                            <td>$20</td>
+                                        </tr>
+                                        <tr>
+                                            <td><i class="fas fa-bug me-2 text-primary"></i> Flea Treatment</td>
+                                            <td>Medicated flea bath and treatment</td>
+                                            <td>20 min</td>
+                                            <td>$25</td>
+                                        </tr>
+                                        <tr>
+                                            <td><i class="fas fa-ear-listen me-2 text-primary"></i> Ear Cleaning</td>
+                                            <td>Gentle ear cleaning to prevent infections</td>
+                                            <td>10 min</td>
+                                            <td>$10</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- 2. Booking/Appointment System Tab -->
+                        <div class="tab-pane fade" id="booking" role="tabpanel" aria-labelledby="booking-tab">
+                            <h4 class="mb-4">Book an Appointment</h4>
+                            
+                            <form id="bookingForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="petName" class="form-label">Pet Name</label>
+                                        <input type="text" class="form-control" id="petName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="petType" class="form-label">Pet Type</label>
+                                        <select class="form-select" id="petType" required>
+                                            <option value="">Select pet type</option>
+                                            <option value="dog">Dog</option>
+                                            <option value="cat">Cat</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="appointmentDate" class="form-label">Preferred Date</label>
+                                        <input type="date" class="form-control" id="appointmentDate" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="appointmentTime" class="form-label">Preferred Time</label>
+                                        <select class="form-select" id="appointmentTime" required>
+                                            <option value="">Select time</option>
+                                            <option value="9:00">9:00 AM</option>
+                                            <option value="10:00">10:00 AM</option>
+                                            <option value="11:00">11:00 AM</option>
+                                            <option value="13:00">1:00 PM</option>
+                                            <option value="14:00">2:00 PM</option>
+                                            <option value="15:00">3:00 PM</option>
+                                            <option value="16:00">4:00 PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="groomer" class="form-label">Preferred Groomer (Optional)</label>
+                                    <select class="form-select" id="groomer">
+                                        <option value="">No preference</option>
+                                        <option value="emma">Emma Wilson</option>
+                                        <option value="james">James Taylor</option>
+                                        <option value="sophia">Sophia Rodriguez</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Select Services</label>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="bathService">
+                                                <label class="form-check-label" for="bathService">Bath & Brush ($35)</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="haircutService">
+                                                <label class="form-check-label" for="haircutService">Haircut & Styling ($45)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="nailService">
+                                                <label class="form-check-label" for="nailService">Nail Trim ($15)</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="teethService">
+                                                <label class="form-check-label" for="teethService">Teeth Cleaning ($20)</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="fleaService">
+                                                <label class="form-check-label" for="fleaService">Flea Treatment ($25)</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="earService">
+                                                <label class="form-check-label" for="earService">Ear Cleaning ($10)</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox" id="packageDeluxe">
+                                        <label class="form-check-label" for="packageDeluxe">Deluxe Package - All services ($95) - Save $35!</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="specialInstructions" class="form-label">Special Instructions</label>
+                                    <textarea class="form-control" id="specialInstructions" rows="3" placeholder="Any allergies, sensitivities, or special handling instructions?"></textarea>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Book Appointment</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- 3. Groomer Profiles Tab -->
+                        <div class="tab-pane fade" id="groomers" role="tabpanel" aria-labelledby="groomers-tab">
+                            <h4 class="mb-4">Our Professional Groomers</h4>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100">
+                                        <img src="{% static 'images/grooming/emma.jpg' %}" class="card-img-top" alt="Emma Wilson">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Emma Wilson</h5>
+                                            <p class="card-text"><strong>Experience:</strong> 8 years</p>
+                                            <p class="card-text"><strong>Specialties:</strong> Poodles, Terriers, Show Cuts</p>
+                                            <p class="card-text"><strong>Certifications:</strong> Master Groomer, Pet First Aid</p>
+                                            <div class="mb-2">
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <span class="ms-1">(48 reviews)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100">
+                                        <img src="{% static 'images/grooming/james.jpg' %}" class="card-img-top" alt="James Taylor">
+                                        <div class="card-body">
+                                            <h5 class="card-title">James Taylor</h5>
+                                            <p class="card-text"><strong>Experience:</strong> 5 years</p>
+                                            <p class="card-text"><strong>Specialties:</strong> Large Breeds, Anxious Pets</p>
+                                            <p class="card-text"><strong>Certifications:</strong> Certified Groomer, Animal Behavior</p>
+                                            <div class="mb-2">
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star-half-alt text-warning"></i>
+                                                <span class="ms-1">(32 reviews)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100">
+                                        <img src="{% static 'images/grooming/sophia.jpg' %}" class="card-img-top" alt="Sophia Rodriguez">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Sophia Rodriguez</h5>
+                                            <p class="card-text"><strong>Experience:</strong> 6 years</p>
+                                            <p class="card-text"><strong>Specialties:</strong> Cat Grooming, Feline Handling</p>
+                                            <p class="card-text"><strong>Certifications:</strong> Certified Feline Specialist</p>
+                                            <div class="mb-2">
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <span class="ms-1">(41 reviews)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 4. Photo Gallery Tab -->
+                        <div class="tab-pane fade" id="gallery" role="tabpanel" aria-labelledby="gallery-tab">
+                            <h4 class="mb-4">Before & After Gallery</h4>
+                            
+                            <ul class="nav nav-pills mb-3" id="galleryTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="before-after-tab" data-bs-toggle="pill" data-bs-target="#before-after" type="button" role="tab">Before & After</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="our-facility-tab" data-bs-toggle="pill" data-bs-target="#our-facility" type="button" role="tab">Our Facility</button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content" id="galleryTabContent">
+                                <div class="tab-pane fade show active" id="before-after" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pet1-before" type="button" role="tab">Before</button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pet1-after" type="button" role="tab">After</button>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div class="tab-content">
+                                                    <div class="tab-pane fade show active" id="pet1-before" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/before1.jpg' %}" class="card-img-top" alt="Max before grooming">
+                                                    </div>
+                                                    <div class="tab-pane fade" id="pet1-after" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/after1.jpg' %}" class="card-img-top" alt="Max after grooming">
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p class="card-text">Max - Pomeranian - Full Grooming</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4 mb-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pet2-before" type="button" role="tab">Before</button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pet2-after" type="button" role="tab">After</button>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div class="tab-content">
+                                                    <div class="tab-pane fade show active" id="pet2-before" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/before2.jpg' %}" class="card-img-top" alt="Bella before grooming">
+                                                    </div>
+                                                    <div class="tab-pane fade" id="pet2-after" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/after2.jpg' %}" class="card-img-top" alt="Bella after grooming">
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p class="card-text">Bella - Shih Tzu - Styling Cut</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4 mb-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pet3-before" type="button" role="tab">Before</button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pet3-after" type="button" role="tab">After</button>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <div class="tab-content">
+                                                    <div class="tab-pane fade show active" id="pet3-before" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/before3.jpg' %}" class="card-img-top" alt="Luna before grooming">
+                                                    </div>
+                                                    <div class="tab-pane fade" id="pet3-after" role="tabpanel">
+                                                        <img src="{% static 'images/grooming/after3.jpg' %}" class="card-img-top" alt="Luna after grooming">
+                                                    </div>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p class="card-text">Luna - Poodle mix - Full Grooming</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="our-facility" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-4">
+                                            <img src="{% static 'images/grooming/grooming_station.jpg' %}" class="img-fluid rounded" alt="Grooming station">
+                                            <p class="mt-2 text-center">Grooming Stations</p>
+                                        </div>
+                                        <div class="col-md-4 mb-4">
+                                            <img src="{% static 'images/grooming/bathing_area.jpg' %}" class="img-fluid rounded" alt="Bathing area">
+                                            <p class="mt-2 text-center">Bathing Area</p>
+                                        </div>
+                                        <div class="col-md-4 mb-4">
+                                            <img src="{% static 'images/grooming/waiting_area.jpg' %}" class="img-fluid rounded" alt="Waiting area">
+                                            <p class="mt-2 text-center">Waiting Area</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 5. Reviews Tab -->
+                        <div class="tab-pane fade" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="mb-0">Customer Reviews</h4>
+                                <div>
+                                    <select class="form-select form-select-sm" id="reviewFilter">
+                                        <option value="all">All Reviews</option>
+                                        <option value="dogs">Dogs Only</option>
+                                        <option value="cats">Cats Only</option>
+                                        <option value="5star">5 Star Reviews</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <span class="display-4">4.8</span>
+                                    </div>
+                                    <div>
+                                        <div class="mb-1">
+                                            <i class="fas fa-star text-warning"></i>
+                                            <i class="fas fa-star text-warning"></i>
+                                            <i class="fas fa-star text-warning"></i>
+                                            <i class="fas fa-star text-warning"></i>
+                                            <i class="fas fa-star-half-alt text-warning"></i>
+                                        </div>
+                                        <p class="mb-0">Based on 120 reviews</p>
+                                    </div>
+                                    <div class="ms-auto">
+                                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#reviewModal">Write a Review</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="review-list">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex mb-3">
+                                            <div>
+                                                <h6 class="mb-0">Sarah Johnson</h6>
+                                                <div class="small text-muted">1 week ago</div>
+                                                <div>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                </div>
+                                            </div>
+                                            <div class="ms-auto">
+                                                <span class="badge bg-primary">Dog Owner</span>
+                                            </div>
+                                        </div>
+                                        <p class="mb-1">Emma was amazing with my nervous Golden Retriever! She was patient and gentle, and my dog looks fantastic. Highly recommend!</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex mb-3">
+                                            <div>
+                                                <h6 class="mb-0">Michael Chen</h6>
+                                                <div class="small text-muted">2 weeks ago</div>
+                                                <div>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="far fa-star text-warning"></i>
+                                                </div>
+                                            </div>
+                                            <div class="ms-auto">
+                                                <span class="badge bg-info">Cat Owner</span>
+                                            </div>
+                                        </div>
+                                        <p class="mb-1">Sophia did a fantastic job with my Persian cat. She was very careful with handling and the cut came out perfect. Would definitely come back again.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex mb-3">
+                                            <div>
+                                                <h6 class="mb-0">Alex Rodriguez</h6>
+                                                <div class="small text-muted">1 month ago</div>
+                                                <div>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    <i class="fas fa-star text-warning"></i>
+                                                </div>
+                                            </div>
+                                            <div class="ms-auto">
+                                                <span class="badge bg-primary">Dog Owner</span>
+                                            </div>
+                                        </div>
+                                        <p class="mb-1">James was great with my Bernese Mountain Dog. He's very experienced with large breeds and made sure my dog was comfortable throughout the process.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <button class="btn btn-outline-primary">Load More Reviews</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 6. FAQ Tab -->
+                        <div class="tab-pane fade" id="faq" role="tabpanel" aria-labelledby="faq-tab">
+                            <h4 class="mb-4">Frequently Asked Questions</h4>
+                            
+                            <div class="accordion" id="faqAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq1">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
+                                            How often should my pet be groomed?
+                                        </button>
+                                    </h2>
+                                    <div id="faqCollapse1" class="accordion-collapse collapse show" aria-labelledby="faq1" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>The frequency of grooming depends on your pet's breed, coat type, and lifestyle. Generally:</p>
+                                            <ul>
+                                                <li><strong>Dogs with short coats:</strong> Every 4-6 weeks</li>
+                                                <li><strong>Dogs with medium to long coats:</strong> Every 3-4 weeks</li>
+                                                <li><strong>Double-coated breeds:</strong> Every 4-8 weeks, with more frequent brushing during shedding seasons</li>
+                                                <li><strong>Cats:</strong> Every 4-6 weeks for longhaired breeds, less frequently for shorthaired cats</li>
+                                            </ul>
+                                            <p>Regular brushing at home between grooming sessions is highly recommended for all pets.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq2">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
+                                            What should I bring to a grooming appointment?
+                                        </button>
+                                    </h2>
+                                    <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faq2" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>For your pet's grooming appointment, we recommend bringing:</p>
+                                            <ul>
+                                                <li>Your pet's vaccination records (for first-time visits)</li>
+                                                <li>Information about any health issues or allergies</li>
+                                                <li>A favorite treat (optional)</li>
+                                                <li>A collar and leash for dogs</li>
+                                                <li>A secure carrier for cats</li>
+                                            </ul>
+                                            <p>If your pet needs special grooming products or medications, please bring those as well.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq3">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
+                                            Can I stay during the grooming?
+                                        </button>
+                                    </h2>
+                                    <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faq3" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>In most cases, we recommend that pet parents do not stay during the grooming session. Many pets actually behave better and are less anxious when their owners aren't present. Our groomers are trained professionals who know how to handle pets safely and comfortably.</p>
+                                            <p>However, for pets with special needs or severe anxiety, we can make exceptions on a case-by-case basis. Please discuss your pet's specific needs with us when booking your appointment.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq4">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
+                                            How do you handle anxious or aggressive pets?
+                                        </button>
+                                    </h2>
+                                    <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faq4" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>Our groomers are trained in handling pets with various temperaments:</p>
+                                            <ul>
+                                                <li>For anxious pets, we use calming techniques and take frequent breaks</li>
+                                                <li>We schedule nervous pets during quieter times with fewer distractions</li>
+                                                <li>Some services may be shortened or modified for extremely anxious pets</li>
+                                                <li>For aggressive pets, we may recommend muzzles for safety (when appropriate)</li>
+                                                <li>In extreme cases, we might suggest consulting with your vet about mild sedatives or referring you to a groomer who specializes in challenging behaviors</li>
+                                            </ul>
+                                            <p>Please inform us about your pet's behavior when booking so we can prepare accordingly.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="faq5">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse5" aria-expanded="false" aria-controls="faqCollapse5">
+                                            How long does a grooming session take?
+                                        </button>
+                                    </h2>
+                                    <div id="faqCollapse5" class="accordion-collapse collapse" aria-labelledby="faq5" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>The duration of a grooming session varies depending on:</p>
+                                            <ul>
+                                                <li>Your pet's size and coat type</li>
+                                                <li>The services you've selected</li>
+                                                <li>Your pet's behavior and cooperation</li>
+                                            </ul>
+                                            <p>On average, you can expect:</p>
+                                            <ul>
+                                                <li>Small dogs: 1-2 hours</li>
+                                                <li>Medium to large dogs: 2-3 hours</li>
+                                                <li>Cats: 1-2 hours</li>
+                                                <li>Basic services (bath and nail trim only): 30-60 minutes</li>
+                                            </ul>
+                                            <p>We'll provide a more accurate time estimate when you book your appointment.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 7-10. More Info Tab (combining remaining sections) -->
+                        <div class="tab-pane fade" id="more" role="tabpanel" aria-labelledby="more-tab">
+                            <ul class="nav nav-pills mb-4" id="moreInfoTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="safety-tab" data-bs-toggle="pill" data-bs-target="#safety" type="button" role="tab">Safety & Hygiene</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="loyalty-tab" data-bs-toggle="pill" data-bs-target="#loyalty" type="button" role="tab">Loyalty Programs</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="contact-tab" data-bs-toggle="pill" data-bs-target="#contact" type="button" role="tab">Contact & Location</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="policies-tab" data-bs-toggle="pill" data-bs-target="#policies" type="button" role="tab">Policies</button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content" id="moreInfoTabContent">
+                                <!-- 7. Safety & Hygiene Protocols -->
+                                <div class="tab-pane fade show active" id="safety" role="tabpanel" aria-labelledby="safety-tab">
+                                    <h4 class="mb-4">Safety & Hygiene Protocols</h4>
+                                    
+                                    <div class="card mb-4">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Our Cleanliness Standards</h5>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item bg-transparent">All grooming equipment is sanitized between each pet</li>
+                                                <li class="list-group-item bg-transparent">Grooming tables and bathing stations are cleaned and disinfected after each use</li>
+                                                <li class="list-group-item bg-transparent">Fresh, clean towels are used for each pet</li>
+                                                <li class="list-group-item bg-transparent">Staff follows strict hand-washing protocols between handling pets</li>
+                                                <li class="list-group-item bg-transparent">Professional-grade, pet-safe cleaning products are used throughout our facility</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-4">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Special Care Procedures</h5>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item bg-transparent">Elderly pets receive extra cushioning and shorter sessions with breaks</li>
+                                                <li class="list-group-item bg-transparent">Nervous pets are handled with patience and may be scheduled during quieter hours</li>
+                                                <li class="list-group-item bg-transparent">Pets with medical conditions receive specialized attention based on vet recommendations</li>
+                                                <li class="list-group-item bg-transparent">Temperature-controlled drying for brachycephalic (flat-faced) breeds</li>
+                                                <li class="list-group-item bg-transparent">Optional low-noise equipment for sound-sensitive pets</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Health & Safety Measures</h5>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item bg-transparent">All pets must have current vaccinations (proof required)</li>
+                                                <li class="list-group-item bg-transparent">Health assessment performed before each grooming session</li>
+                                                <li class="list-group-item bg-transparent">Non-slip mats used in bathing areas and on grooming tables</li>
+                                                <li class="list-group-item bg-transparent">Pets are never left unattended on tables or in tubs</li>
+                                                <li class="list-group-item bg-transparent">All staff are certified in pet first aid and CPR</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 8. Loyalty Programs / Packages -->
+                                <div class="tab-pane fade" id="loyalty" role="tabpanel" aria-labelledby="loyalty-tab">
+                                    <h4 class="mb-4">Loyalty Programs & Packages</h4>
+                                    
+                                    <div class="card mb-4">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Prepaid Grooming Packages</h5>
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Package</th>
+                                                            <th>Services Included</th>
+                                                            <th>Number of Sessions</th>
+                                                            <th>Regular Price</th>
+                                                            <th>Package Price</th>
+                                                            <th>You Save</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>Basic Package</td>
+                                                            <td>Bath, Brush, Nail Trim</td>
+                                                            <td>5 sessions</td>
+                                                            <td>$225</td>
+                                                            <td>$190</td>
+                                                            <td>$35 (15%)</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Premium Package</td>
+                                                            <td>Full Grooming</td>
+                                                            <td>5 sessions</td>
+                                                            <td>$375</td>
+                                                            <td>$315</td>
+                                                            <td>$60 (16%)</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Deluxe Package</td>
+                                                            <td>Full Spa Treatment</td>
+                                                            <td>5 sessions</td>
+                                                            <td>$475</td>
+                                                            <td>$380</td>
+                                                            <td>$95 (20%)</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <button class="btn btn-primary mt-3">Purchase Package</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-4">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h5 class="card-title">Multiple Pet Discount</h5>
+                                                    <p class="card-text">Save when you bring multiple pets for grooming on the same day:</p>
+                                                    <ul>
+                                                        <li>2 pets: 10% off second pet</li>
+                                                        <li>3+ pets: 15% off third pet and beyond</li>
+                                                    </ul>
+                                                    <p class="card-text text-muted small">Discount applies to pets groomed on the same day with equal or lesser value services.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h5 class="card-title">Referral Program</h5>
+                                                    <p class="card-text">Refer a friend and you both benefit:</p>
+                                                    <ul>
+                                                        <li>Your friend gets 15% off their first grooming session</li>
+                                                        <li>You get a $10 credit toward your next appointment</li>
+                                                        <li>Unlimited referrals - the more you refer, the more you save!</li>
+                                                    </ul>
+                                                    <button class="btn btn-outline-primary btn-sm">Share Referral Code</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">FurEver Safe Adoption Special</h5>
+                                            <p class="card-text">As a FurEver Safe adopter, you receive special benefits:</p>
+                                            <ul>
+                                                <li>25% off first grooming session after adoption</li>
+                                                <li>10% ongoing discount on all grooming services</li>
+                                                <li>Free nail trim with every full grooming service</li>
+                                                <li>Priority booking for busy seasons</li>
+                                            </ul>
+                                            <p class="card-text">Simply show your adoption certificate or mention your FurEver Safe adoption when booking.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 9. Contact & Location Info -->
+                                <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                                    <h4 class="mb-4">Contact & Location Information</h4>
+                                    
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="card mb-4">
+                                                <div class="card-body">
+                                                    <h5 class="card-title mb-3">Paws & Relax</h5>
+                                                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> 123 Main Street, City, State 12345</p>
+                                                    <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> (555) 123-4567</p>
+                                                    <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> info@pawsandrelax.com</p>
+                                                    <p class="mb-4"><i class="fas fa-globe me-2 text-primary"></i> www.pawsandrelax.com</p>
+                                                    
+                                                    <h6 class="mb-2">Hours of Operation:</h6>
+                                                    <ul class="list-unstyled mb-0">
+                                                        <li>Monday - Friday: 8:00 AM - 6:00 PM</li>
+                                                        <li>Saturday: 9:00 AM - 5:00 PM</li>
+                                                        <li>Sunday: Closed</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h5 class="card-title mb-3">Furry Friends Spa</h5>
+                                                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> 456 Pet Avenue, City, State 12345</p>
+                                                    <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> (555) 987-6543</p>
+                                                    <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> info@furryfriendspa.com</p>
+                                                    <p class="mb-4"><i class="fas fa-globe me-2 text-primary"></i> www.furryfriendspa.com</p>
+                                                    
+                                                    <h6 class="mb-2">Hours of Operation:</h6>
+                                                    <ul class="list-unstyled mb-0">
+                                                        <li>Monday - Friday: 9:00 AM - 7:00 PM</li>
+                                                        <li>Saturday: 10:00 AM - 6:00 PM</li>
+                                                        <li>Sunday: 10:00 AM - 4:00 PM</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <h5 class="card-title mb-3">Location Map</h5>
+                                                    <div class="ratio ratio-4x3 mb-3">
+                                                        <img src="{% static 'images/grooming/map.jpg' %}" class="img-fluid rounded" alt="Map">
+                                                    </div>
+                                                    <p class="mb-3">Both locations offer convenient parking and are accessible via public transportation.</p>
+                                                    <div class="d-grid gap-2">
+                                                        <button class="btn btn-outline-primary">Get Directions to Paws & Relax</button>
+                                                        <button class="btn btn-outline-primary">Get Directions to Furry Friends Spa</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Contact Us</h5>
+                                            <form id="contactForm">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6 mb-3 mb-md-0">
+                                                        <input type="text" class="form-control" placeholder="Your Name" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <input type="email" class="form-control" placeholder="Your Email" required>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <select class="form-select">
+                                                        <option selected>Select a subject</option>
+                                                        <option>Booking Inquiry</option>
+                                                        <option>Service Question</option>
+                                                        <option>Feedback</option>
+                                                        <option>Other</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <textarea class="form-control" rows="4" placeholder="Your Message" required></textarea>
+                                                </div>
+                                                <div class="d-grid">
+                                                    <button type="submit" class="btn btn-primary">Send Message</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 10. Policies -->
+                                <div class="tab-pane fade" id="policies" role="tabpanel" aria-labelledby="policies-tab">
+                                    <h4 class="mb-4">Our Policies</h4>
+                                    
+                                    <div class="card mb-4">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Cancellation & Rescheduling Policy</h5>
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Timing</th>
+                                                            <th>Policy</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>More than 24 hours notice</td>
+                                                            <td>No charge, free rescheduling</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>12-24 hours notice</td>
+                                                            <td>No charge for first cancellation, $15 fee for subsequent cancellations</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Less than 12 hours notice</td>
+                                                            <td>50% of service fee</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>No-show</td>
+                                                            <td>Full service fee charged</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <p class="small text-muted">We understand emergencies happen. Please contact us as soon as possible if you cannot make your appointment.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-4">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Arrival Policy</h5>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item bg-transparent">Please arrive 5-10 minutes before your scheduled appointment time</li>
+                                                <li class="list-group-item bg-transparent">If you arrive more than 15 minutes late, we may need to reschedule or modify your service</li>
+                                                <li class="list-group-item bg-transparent">For drop-off appointments, morning drop-offs are between 8:00-10:00 AM</li>
+                                                <li class="list-group-item bg-transparent">Pets must be picked up by closing time or late fees will apply</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Satisfaction & Refund Policy</h5>
+                                            <p>Your satisfaction is our priority. If you're not completely satisfied with your pet's grooming:</p>
+                                            <ul>
+                                                <li>Notify us within 48 hours of your appointment</li>
+                                                <li>We'll offer touch-ups at no additional cost</li>
+                                                <li>If we can't resolve the issue to your satisfaction, we may offer a partial refund or credit toward future services</li>
+                                                <li>Full refunds are issued only in exceptional circumstances at management's discretion</li>
+                                            </ul>
+                                            <p class="small text-muted">Please note: Matted coats that require shaving or special handling are subject to additional fees and are not eligible for refunds as this is necessary for the pet's comfort and health.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalLabel">Write a Review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <div class="mb-3">
+                        <label class="form-label">Your Rating</label>
+                        <div class="rating">
+                            <i class="far fa-star fs-4 me-1" data-rating="1"></i>
+                            <i class="far fa-star fs-4 me-1" data-rating="2"></i>
+                            <i class="far fa-star fs-4 me-1" data-rating="3"></i>
+                            <i class="far fa-star fs-4 me-1" data-rating="4"></i>
+                            <i class="far fa-star fs-4" data-rating="5"></i>
+                        </div>
+                        <input type="hidden" id="ratingValue" name="rating" value="0">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="petType" class="form-label">Pet Type</label>
+                        <select class="form-select" id="petType" name="petType" required>
+                            <option value="">Select pet type</option>
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="groomerName" class="form-label">Groomer (Optional)</label>
+                        <select class="form-select" id="groomerName" name="groomerName">
+                            <option value="">Select groomer</option>
+                            <option value="Emma Wilson">Emma Wilson</option>
+                            <option value="James Taylor">James Taylor</option>
+                            <option value="Sophia Rodriguez">Sophia Rodriguez</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reviewText" class="form-label">Your Review</label>
+                        <textarea class="form-control" id="reviewText" name="reviewText" rows="4" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitReview">Submit Review</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        background-color: var(--card-bg);
+        border-color: var(--border-color) !important;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    
+    /* Added styles for consistent image sizing */
+    .tab-content .card-img-top {
+        height: 250px;
+        object-fit: cover;
+        object-position: center;
+        width: 100%;
+    }
+    
+    /* Make sure the tabs are the same height */
+    .tab-pane {
+        min-height: 250px;
+    }
+    
+    /* Facility images consistent size */
+    #our-facility img.img-fluid {
+        height: 250px;
+        object-fit: cover;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    /* Make facility images container same height */
+    #our-facility .col-md-4 {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Improved button styles for better text visibility */
+    .nav-link {
+        color: var(--text-color);
+        transition: all 0.3s ease;
+    }
+    
+    .nav-link.active {
+        color: white !important;
+        background-color: var(--primary);
+    }
+    
+    /* Style the Before & After tab buttons */
+    .card-header-tabs .nav-link {
+        color: var(--text-color);
+    }
+    
+    .card-header-tabs .nav-link.active {
+        color: white !important;
+        background-color: var(--primary);
+    }
+    
+    .bg-light {
+        background-color: rgba(0,0,0,0.03) !important;
+    }
+    
+    body.dark-theme .bg-light {
+        background-color: rgba(255,255,255,0.05) !important;
+    }
+    
+    .text-muted {
+        color: var(--text-muted) !important;
+    }
+    
+    .list-group-item {
+        color: var(--text-color);
+        border-color: var(--border-color);
+        background-color: transparent;
+    }
+    
+    body.dark-theme .list-group-item {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+    }
+    
+    /* Specific style for the Types of Pets section */
+    body.dark-theme .list-group {
+        background-color: #000;
+    }
+    
+    body.dark-theme .list-group .list-group-item {
+        background-color: #000;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .grooming-section {
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .grooming-section:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    
+    .service-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(139, 92, 246, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .btn-outline-primary {
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+    
+    /* Restore nav-tabs styling */
+    .nav-tabs .nav-link {
+        color: var(--text-color);
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: var(--primary);
+        background-color: var(--card-bg);
+        border-color: var(--border-color) var(--border-color) var(--card-bg);
+    }
+    
+    /* Fix for navigation tab text color */
+    #groomingTabs .nav-link {
+        color: var(--text-color);
+        transition: all 0.3s ease;
+    }
+    
+    #groomingTabs .nav-link.active,
+    #groomingTabs .nav-item .active,
+    .nav-pills .nav-link.active {
+        color: white !important;
+        background-color: var(--primary);
+    }
+    
+    .table {
+        color: var(--text-color);
+    }
+    
+    .accordion-button {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+    }
+    
+    .accordion-button:not(.collapsed) {
+        color: var(--primary);
+        background-color: rgba(139, 92, 246, 0.1);
+    }
+    
+    .accordion-button::after {
+        filter: invert(var(--bs-accordion-btn-icon-filter));
+    }
+    
+    .badge {
+        font-weight: 500;
+    }
+    
+    .nav-pills .nav-link.active {
+        background-color: var(--primary);
+    }
+    
+    .nav-pills .nav-link {
+        color: var(--text-color);
+    }
+    
+    .rating i {
+        cursor: pointer;
+        color: #aaa;
+    }
+    
+    .rating i.fas {
+        color: #FFC107;
+    }
+    
+    .modal-content {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+    }
+    
+    @media (max-width: 767px) {
+        #groomingTabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        #groomingTabs .nav-item {
+            float: none;
+            display: inline-block;
+        }
+    }
+    
+    /* Styles for dropdown lists in dark mode */
+    body.dark-theme .form-select,
+    body.dark-theme .form-select option {
+        background-color: #000;
+        color: var(--text-color);
+    }
+    
+    body.dark-theme .form-select option:checked,
+    body.dark-theme .form-select option:hover {
+        background-color: #333;
+    }
+    
+    /* Styles for the Individual Services table in dark mode */
+    body.dark-theme .table {
+        background-color: #000;
+        color: var(--text-color);
+    }
+    
+    body.dark-theme .table th,
+    body.dark-theme .table td {
+        background-color: #000;
+        color: var(--text-color);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    body.dark-theme .table tbody tr:hover td {
+        background-color: #222;
+    }
+    
+    /* Styles for the FAQ accordion in dark mode */
+    body.dark-theme .accordion-item {
+        background-color: #000;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    body.dark-theme .accordion-button {
+        background-color: #000;
+        color: var(--text-color);
+    }
+    
+    body.dark-theme .accordion-button:not(.collapsed) {
+        color: var(--primary);
+        background-color: rgba(139, 92, 246, 0.1);
+    }
+    
+    body.dark-theme .accordion-body {
+        background-color: #000;
+        color: var(--text-color);
+    }
+    
+    /* Specific styling for pet before/after buttons */
+    #pet1-before, #pet2-before, #pet3-before,
+    #pet1-after, #pet2-after, #pet3-after {
+        background-color: var(--card-bg);
+    }
+
+    [data-bs-target="#pet1-before"],
+    [data-bs-target="#pet2-before"],
+    [data-bs-target="#pet3-before"],
+    [data-bs-target="#pet1-after"],
+    [data-bs-target="#pet2-after"],
+    [data-bs-target="#pet3-after"] {
+        color: var(--text-color);
+    }
+
+    [data-bs-target="#pet1-before"].active,
+    [data-bs-target="#pet2-before"].active,
+    [data-bs-target="#pet3-before"].active,
+    [data-bs-target="#pet1-after"].active,
+    [data-bs-target="#pet2-after"].active,
+    [data-bs-target="#pet3-after"].active {
+        color: white !important;
+        background-color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set up event listeners for booking buttons
+        const bookButtons = document.querySelectorAll('.btn-outline-primary');
+        
+        bookButtons.forEach(button => {
+            if (!button.getAttribute('data-bs-toggle')) {
+                button.addEventListener('click', function() {
+                    alert('Booking feature coming soon! Please call one of our partner locations to schedule an appointment.');
+                });
+            }
+        });
+        
+        // Rating functionality in review modal
+        const ratingStars = document.querySelectorAll('.rating i');
+        const ratingValue = document.getElementById('ratingValue');
+        
+        if (ratingStars.length > 0) {
+            ratingStars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.getAttribute('data-rating'));
+                    ratingValue.value = value;
+                    
+                    // Update star appearance
+                    ratingStars.forEach((s, index) => {
+                        if (index < value) {
+                            s.classList.remove('far');
+                            s.classList.add('fas');
+                        } else {
+                            s.classList.remove('fas');
+                            s.classList.add('far');
+                        }
+                    });
+                });
+                
+                // Hover effects
+                star.addEventListener('mouseenter', function() {
+                    const value = parseInt(this.getAttribute('data-rating'));
+                    
+                    ratingStars.forEach((s, index) => {
+                        if (index < value) {
+                            s.classList.remove('far');
+                            s.classList.add('fas');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseleave', function() {
+                    const currentRating = parseInt(ratingValue.value);
+                    
+                    ratingStars.forEach((s, index) => {
+                        if (index < currentRating) {
+                            s.classList.remove('far');
+                            s.classList.add('fas');
+                        } else {
+                            s.classList.remove('fas');
+                            s.classList.add('far');
+                        }
+                    });
+                });
+            });
+        }
+        
+        // Handle review submission
+        const submitReviewBtn = document.getElementById('submitReview');
+        if (submitReviewBtn) {
+            submitReviewBtn.addEventListener('click', function() {
+                const rating = document.getElementById('ratingValue').value;
+                if (rating === '0') {
+                    alert('Please select a rating');
+                    return;
+                }
+                
+                // In a real implementation, you would submit the form data to the server
+                alert('Thank you for your review! It will be posted after moderation.');
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('reviewModal'));
+                modal.hide();
+            });
+        }
+        
+        // Form submission handlers
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Thank you for your message! We will respond within 24 hours.');
+                this.reset();
+            });
+        }
+        
+        const bookingForm = document.getElementById('bookingForm');
+        if (bookingForm) {
+            bookingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Thank you for your booking request! We will confirm your appointment shortly.');
+                this.reset();
+            });
+        }
+    });
+</script>
+{% endblock %} 
